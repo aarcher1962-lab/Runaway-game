@@ -41,12 +41,22 @@
     },
     {
       "id": "kami",
-      "status": "soon",
+      "status": "live",
       "kid": "Kami",
       "title": "Kami's Curtain Call",
       "card": "#e85aa8",
       "blurb": "A storybook stage adventure, from enchanted forest to Broadway lights.",
-      "icon": "note"
+      "icon": "note",
+      "short": "Curtain Call",
+      "subtitle": "A Storybook Adventure",
+      "chase": "Hurry! You'll miss your cue!",
+      "currency": "Notes",
+      "theme": "../src/games/kami/theme.js",
+      "export": "KamiTheme",
+      "storageKey": "kami.progress.v1",
+      "color": "#6a3aa8",
+      "bg": "#f0a8e0",
+      "desc": "Kami's Curtain Call is a bright 3D storybook-style endless runner for a theater-loving teen. Swipe between three tracks, hop velvet ropes, slide under Break a Leg banners, run along royal carriage roofs and collect golden musical notes while the stage manager chases you through five stage sets: an Enchanted Forest, a Castle Ballroom, an Underwater Kingdom, a Snowy Palace and Broadway Lights."
     },
     {
       "id": "finlee",

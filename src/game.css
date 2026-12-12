@@ -28,7 +28,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 .pw img { width: 34px; height: 34px; background: #fff; border-radius: 10px; }
 .pw .bar { width: 90px; height: 10px; border-radius: 6px; background: rgba(0,0,0,.4); overflow: hidden; }
 .pw .bar i { display: block; height: 100%; background: var(--yellow); border-radius: 6px; }
-.chase { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 20px; color: #fff; background: #e8392b; border: 3px solid var(--ink); padding: 6px 16px; border-radius: 16px; white-space: nowrap; -webkit-text-stroke: 4px var(--ink); animation: pulse .5s ease-in-out infinite alternate; }
+.chase { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-size: 20px; color: #fff; background: #e8392b; border: 3px solid var(--ink); padding: 6px 16px; border-radius: 16px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; -webkit-text-stroke: 4px var(--ink); animation: pulse .5s ease-in-out infinite alternate; }
 @keyframes pulse { to { transform: translateX(-50%) scale(1.07); } }
 
 /* ---------- screens ---------- */

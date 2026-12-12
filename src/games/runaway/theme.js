@@ -16,6 +16,9 @@ const OUTFITS = {
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
 
+const crystalGem = new THREE.OctahedronGeometry(1, 0); crystalGem.userData.keep = true;
+const glow2 = (c) => toon(c, { emissive: c, emissiveIntensity: 0.8 });
+
 export function buildKid(id = 'max') {
   // id is one of OUTFITS, or an outfit object from another game
   const o = typeof id === 'object' ? id : (OUTFITS[id] || OUTFITS.max);
@@ -35,6 +38,11 @@ export function buildKid(id = 'max') {
   if (o.star) {                                                              // sheriff's vest + star
     hips.add(box(0.12, 0.42, 0.05, o.sleeve, 0, 0.38, -0.265));
     const star = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 5), toon(C.gold)); star.rotation.x = Math.PI / 2; star.position.set(-0.13, 0.48, -0.28); hips.add(star);
+  }
+  if (o.skirt) {        // a twirly skirt (o.skirt = color), with an optional trim color
+    const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, o.gown ? 0.62 : 0.42, o.gown ? 0.8 : 0.36, 18, 1, true), toon(o.skirt));
+    sk.material.side = THREE.DoubleSide; sk.position.y = o.gown ? -0.28 : 0.02; hips.add(sk);
+    if (o.trim) { const tr = new THREE.Mesh(new THREE.TorusGeometry(o.gown ? 0.62 : 0.42, 0.03, 6, 24), toon(o.trim)); tr.rotation.x = Math.PI / 2; tr.position.y = o.gown ? -0.68 : -0.16; hips.add(tr); }
   }
   if (o.tail) {         // dino-suit tail
     for (let i = 0; i < 5; i++) hips.add(ball(0.16 - i * 0.025, o.tail, 0, 0.05 - i * 0.07, 0.3 + i * 0.13));
@@ -91,6 +99,11 @@ export function buildKid(id = 'max') {
     }
     // locks falling past the ears to the shoulders
     [-1, 1].forEach((sx) => { for (let i = 0; i < 5; i++) addHair(0.1, i % 2 ? o.hair : o.hatColor, sx * (0.31 + (i % 2) * 0.03), 0.22 - i * 0.13, 0.08 + i * 0.02); });
+    if (o.tiara) {        // little sparkly tiara
+      const ti = pivot(0, 0.5, -0.1); ti.rotation.x = -0.35; head.add(ti);
+      ti.add(new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 6, 20, Math.PI), toon(C.gold))).children.at(-1).rotation.z = 0;
+      [-0.14, 0, 0.14].forEach((x, i) => { const g = new THREE.Mesh(crystalGem, glow2(i === 1 ? 0xff5ad9 : 0x8ae8ff)); g.scale.set(0.05, i === 1 ? 0.1 : 0.07, 0.05); g.position.set(x, i === 1 ? 0.27 : 0.2, 0); ti.add(g); });
+    }
     if (o.bow) {          // big pink bow on the back of her head – easy to spot from behind
       const bow = pivot(0, 0.47, 0.27); head.add(bow);
       [-1, 1].forEach((sx) => {
@@ -104,6 +117,10 @@ export function buildKid(id = 'max') {
     hood.position.y = 0.2; hood.rotation.x = 0.75; head.add(hood);
     for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon(0xffc21a)); const a = 0.2 + i * 0.4; sp.position.set(0, 0.2 + Math.cos(a) * 0.4, Math.sin(a) * 0.4); sp.rotation.x = a; head.add(sp); }
     [-0.13, 0.13].forEach((x) => { head.add(ball(0.07, 0xffffff, x, 0.55, -0.12)); head.add(ball(0.035, 0x22140c, x, 0.56, -0.18)); });
+  } else if (o.hat === 'tophat') {                        // showstopper top hat
+    head.add(cylinder(0.5, 0.04, 0x1a1a24, 0, 0.47, 0));
+    head.add(cylinder(0.27, 0.5, 0x1a1a24, 0, 0.73, 0));
+    head.add(cylinder(0.275, 0.08, o.hatColor || 0xff3d9a, 0, 0.53, 0));
   } else if (o.hat === 'cowboy') {
     head.add(cylinder(0.62, 0.05, o.hatColor, 0, 0.42, 0));
     head.add(cylinder(0.3, 0.32, o.hatColor, 0, 0.6, 0));

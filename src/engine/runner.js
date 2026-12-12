@@ -518,6 +518,7 @@ export class Runner {
       if (ud) {
         if (ud.spinners) for (const [obj, ax, sp] of ud.spinners) obj.rotation[ax] += dt * sp;
         if (ud.flame) ud.flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
+        if (ud.sway) ud.sway.forEach((p, i) => (p.rotation.z = Math.sin(this.t * 1.6 + i) * 0.18));
         if (ud.puffs) ud.puffs.children.forEach((p, i) => { p.position.y = ((this.t * 1.2 + i * 1.6) % 6.4); p.scale.setScalar(1 + p.position.y * 0.35); });
       }
       if (z - s.length > 25) { this.sceneryGroup.remove(s.group); disposeTree(s.group); return false; }
