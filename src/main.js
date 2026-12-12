@@ -1,29 +1,34 @@
 import { Runner } from './engine/runner.js';
 import { Input } from './engine/input.js';
 import { Audio } from './engine/audio.js';
+import { Progress, UPGRADE_COSTS } from './engine/progress.js';
 import { RunawayTheme, powerupIcon } from './games/runaway/theme.js';
 
 const $ = (id) => document.getElementById(id);
-const store = {
-  get(k, d) { try { const v = localStorage.getItem('runaway.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('runaway.' + k, JSON.stringify(v)); } catch {} },
-};
+const $$ = (sel) => document.querySelectorAll(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // wait briefly for the cartoon font so signs on buildings use it
 try { await Promise.race([document.fonts.load('40px "Lilita One"'), new Promise((r) => setTimeout(r, 2000))]); } catch {}
 
 const theme = RunawayTheme;
 const audio = new Audio();
+const progress = new Progress(theme);
 const iconURL = {};
 for (const k of Object.keys(theme.powerups)) iconURL[k] = powerupIcon(k, 96).image.toDataURL();
 
 let lastHud = '';
+let lastCheck = 0;
+let zoneTimer = 0;
+
 const game = new Runner($('game'), theme, {
   audio,
+  character: progress.d.selected,
   onHud({ score, gears, mult, powers, chasing }) {
     $('score').textContent = score.toLocaleString();
     $('gears').textContent = gears;
-    $('mult').classList.toggle('hidden', mult < 2);
+    $('mult').textContent = 'x' + mult * progress.mult;
+    $('mult').classList.toggle('hot', mult > 1);
     $('chase').classList.toggle('hidden', !chasing);
     const sig = powers.map((p) => p.type + Math.round(p.frac * 40)).join();
     if (sig !== lastHud) {
@@ -31,42 +36,128 @@ const game = new Runner($('game'), theme, {
       $('powers').innerHTML = powers.map((p) =>
         `<div class="pw"><img src="${iconURL[p.type]}" alt="${theme.powerups[p.type].label}"><div class="bar"><i style="width:${(p.frac * 100).toFixed(0)}%"></i></div></div>`).join('');
     }
+    // check missions a few times a second
+    const now = performance.now();
+    if (now - lastCheck > 250) {
+      lastCheck = now;
+      for (const m of progress.check(runData())) { toast('Mission complete!', progress.text(m)); audio.powerup(); }
+    }
+  },
+  onZone(zone) {
+    const b = $('zoneBanner');
+    b.querySelector('span').textContent = zone.name;
+    b.classList.remove('hidden');
+    b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+    clearTimeout(zoneTimer); zoneTimer = setTimeout(() => b.classList.add('hidden'), 3300);
   },
   onGameOver({ score, gears, distance }) {
     $('chase').classList.add('hidden');
-    const best = store.get('best', 0);
-    const isBest = score > best;
-    if (isBest) store.set('best', score);
-    store.set('bank', store.get('bank', 0) + gears);
+    const { isBest, levelUp } = progress.endRun(runData());
     $('oScore').textContent = score.toLocaleString();
     $('oGears').textContent = gears;
     $('oDist').textContent = distance.toLocaleString() + ' m';
-    $('oBest').textContent = Math.max(best, score).toLocaleString();
+    $('oBest').textContent = progress.d.best.toLocaleString();
     $('newBest').classList.toggle('hidden', !isBest);
+    $('levelUp').classList.toggle('hidden', !levelUp);
     show('over');
   },
 });
-window.game = game; // handy for debugging in the browser console
+window.game = game;          // handy for debugging in the browser console
+window.progress = progress;
 
-function show(screen) {
-  for (const s of ['menu', 'pause', 'over']) $(s).classList.toggle('hidden', s !== screen);
-  $('hud').classList.toggle('hidden', screen === 'menu');
-  if (screen === 'menu') {
-    $('best').textContent = store.get('best', 0).toLocaleString();
-    $('bank').textContent = store.get('bank', 0).toLocaleString();
+function runData() {
+  return {
+    score: Math.floor(game.score), gears: game.gears, dist: Math.floor(game.D),
+    jumps: game.stats.jumps, slides: game.stats.slides, powerups: game.stats.powerups,
+    roof: Math.floor(game.stats.roof), zones: game.stats.zones,
+  };
+}
+function applyProgress() {
+  game.baseMult = progress.mult;
+  game.upgrades = { ...progress.d.upgrades };
+  if (game.charId !== progress.d.selected) game.setCharacter(progress.d.selected);
+}
+const durFor = (k) => theme.powerups[k].dur + progress.upgradeLevel(k) * (theme.powerups[k].step || 0);
+
+function toast(title, text) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<b>${esc(title)}</b>${esc(text)}`;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 2700);
+}
+
+function renderMissions() {
+  const html = progress.d.missions.map((m) => {
+    const f = progress.frac(m);
+    const bar = !m.done && f > 0 ? `<div class="mbar"><b style="width:${(f * 100).toFixed(0)}%"></b></div>` : '';
+    return `<li class="${m.done ? 'done' : ''}"><i>${m.done ? '✓' : ''}</i><em>${esc(progress.text(m))}</em>${bar}</li>`;
+  }).join('');
+  $$('.mlist').forEach((ul) => (ul.innerHTML = html));
+  $$('.multv').forEach((s) => (s.textContent = progress.mult));
+  $$('.bankv').forEach((s) => (s.textContent = progress.d.bank.toLocaleString()));
+  $('best').textContent = progress.d.best.toLocaleString();
+}
+
+// ---------- shop ----------
+let shopTab = 'up';
+const CHAR_COLORS = { max: '#e8392b', rosie: '#2bb3c0', sheriff: '#b5763a' };
+function renderShop() {
+  const bank = progress.d.bank;
+  let html;
+  if (shopTab === 'up') {
+    html = Object.entries(theme.powerups).map(([k, p]) => {
+      const lvl = progress.upgradeLevel(k), cost = progress.upgradeCost(k);
+      const pips = UPGRADE_COSTS.map((_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
+      const btn = cost === null ? '<button class="buy" disabled>Max</button>'
+        : `<button class="buy" data-up="${k}" ${bank < cost ? 'disabled' : ''}>${cost.toLocaleString()}</button>`;
+      return `<div class="item"><img src="${iconURL[k]}" alt=""><div><h3>${esc(p.label)}</h3><p>Lasts ${durFor(k)} seconds</p><div class="pips">${pips}</div></div>${btn}</div>`;
+    }).join('');
+  } else {
+    html = theme.characters.map((c) => {
+      const owned = progress.owns(c.id), sel = progress.d.selected === c.id;
+      const btn = sel ? '<button class="buy sel" disabled>Running</button>'
+        : owned ? `<button class="buy sel" data-sel="${c.id}">Choose</button>`
+        : `<button class="buy" data-char="${c.id}" ${bank < c.cost ? 'disabled' : ''}>${c.cost.toLocaleString()}</button>`;
+      return `<div class="item"><div class="swatch" style="background:${CHAR_COLORS[c.id] || '#888'}">${esc(c.name[0])}</div><div><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p></div>${btn}</div>`;
+    }).join('');
   }
+  $('shopList').innerHTML = html;
+  $$('.bankv').forEach((s) => (s.textContent = progress.d.bank.toLocaleString()));
+  $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === shopTab));
+}
+$('shopList').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  audio.unlock();
+  if (b.dataset.up && progress.buyUpgrade(b.dataset.up)) audio.powerup();
+  if (b.dataset.char) { const c = theme.characters.find((x) => x.id === b.dataset.char); if (progress.buyCharacter(c)) audio.powerup(); }
+  if (b.dataset.sel) progress.select(b.dataset.sel);
+  applyProgress();
+  renderShop();
+});
+$$('.tab').forEach((t) => (t.onclick = () => { shopTab = t.dataset.tab; renderShop(); }));
+
+// ---------- screens ----------
+function show(screen) {
+  for (const s of ['menu', 'pause', 'over', 'shop']) $(s).classList.toggle('hidden', s !== screen);
+  $('hud').classList.toggle('hidden', screen === 'menu' || screen === 'shop');
+  renderMissions();
+  if (screen === 'shop') renderShop();
 }
 
 function startRun() {
   audio.unlock();
-  if (game.state === 'over' || game.state === 'menu') { game.reset(); }
+  applyProgress();
+  game.reset();
   show(null);
-  $('powers').innerHTML = ''; lastHud = '';
+  $('powers').innerHTML = ''; lastHud = ''; $('toasts').innerHTML = '';
+  $('zoneBanner').classList.add('hidden');
   game.state = 'menu';
   game.start();
 }
 
 function toMenu() {
+  applyProgress();
   game.reset();
   game.state = 'menu';
   audio.stopMusic();
@@ -75,12 +166,14 @@ function toMenu() {
 
 new Input($('game'), (a) => {
   if (a === 'pause') { if (game.state === 'play') { game.pause(true); show('pause'); } else if (game.state === 'paused') { game.pause(false); show(null); } return; }
-  if (a === 'tap' && (game.state === 'menu' || game.state === 'over')) { startRun(); return; }
+  if (a === 'tap' && (game.state === 'menu' || game.state === 'over') && $('shop').classList.contains('hidden')) { startRun(); return; }
   game.action(a);
 });
 
 $('playBtn').onclick = startRun;
 $('menu').addEventListener('pointerup', (e) => { if (e.target === $('menu') || e.target.classList.contains('spacer')) startRun(); });
+$('shopBtn').onclick = () => { audio.unlock(); show('shop'); };
+$('shopBack').onclick = () => show('menu');
 $('againBtn').onclick = startRun;
 $('menuBtn').onclick = toMenu;
 $('quitBtn').onclick = toMenu;
@@ -95,5 +188,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'play') { game.pause(true); show('pause'); }
 });
 
+applyProgress();
 show('menu');
 $('loading').remove();

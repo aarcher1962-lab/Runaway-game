@@ -22,6 +22,30 @@ Professor Pickle hot on their heels.
 
 Power-ups: **Gear Magnet**, **Spring Boots** (super jump), **Double Score** and **Bolt Shield** (saves you from one crash).
 
+## Zones
+
+Every 1,000 m you run through a tunnel into a new zone, and after the fifth the loop starts again:
+
+1. **Old West Town**: saloons, water towers, mine headframes, cactus and mesas
+2. **Crystal Mines**: an underground cave with glowing crystals, timber supports and stalactites
+3. **Gearworks Factory**: brick mills, smokestacks, giant spinning gears and gas lamps
+4. **Dinosaur Park**: palms, ferns, dinosaur statues and a smoking volcano
+5. **Future Park**: a night-time neon park with a Ferris wheel, coaster loops and light arches
+
+## Missions and the score multiplier
+
+You always have three missions, like "Jump 20 times in one run" or "Reach the Crystal Mines."
+Finish all three and your score multiplier goes up by one (x1 → x2 → x3 …), and a new, harder set appears.
+
+## Gear Shop
+
+Gears you collect are saved between runs. Spend them in the shop on:
+
+- **Power-up upgrades:** 5 levels each, making the power-up last longer.
+- **Runners:** Rosie the mechanic (1,200 gears) and Sheriff Max (2,500 gears).
+
+Progress is saved in your browser, so each device keeps its own progress.
+
 ## Project layout
 
 ```
@@ -31,8 +55,12 @@ src/engine/                shared endless-runner engine (reusable for every game
   runner.js                lanes, physics, collisions, spawning, difficulty, camera
   input.js                 swipe + keyboard controls
   audio.js                 synthesized sound effects and music
+  progress.js              saved gears, missions + multiplier, upgrades, unlocked runners
   toon.js                  cartoon materials, outlines, helpers
-src/games/runaway/theme.js all Runaway! art: characters, obstacles, gears, power-ups, town
+src/games/runaway/
+  theme.js                 runners, Bolt, Professor Pickle, obstacles, gears, power-ups
+  zones.js                 the five zones and the tunnels between them
+  parts.js                 shared shapes and sign textures
 lib/three.module.min.js    Three.js r170 (bundled so the game works without a CDN)
 ```
 

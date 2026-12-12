@@ -3,6 +3,7 @@
 // movement, physics, collisions, spawning, difficulty, scoring and the camera.
 import * as THREE from 'three';
 import { mulberry } from './toon.js';
+import { TUNNEL_LEN } from '../games/runaway/zones.js';
 
 const LANE_W = 2.5;
 const GRAVITY = -44;
@@ -17,6 +18,10 @@ const PLAYER_HALF_D = 0.3;
 const STAND_H = 1.75, SLIDE_H = 0.85;
 
 const laneX = (l) => (l - 1) * LANE_W;
+// free GPU memory for one-off geometry when scenery/obstacles are recycled
+function disposeTree(root) {
+  root.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.userData.keep && !o.userData.noOutline) o.geometry.dispose(); });
+}
 
 export class Runner {
   constructor(canvas, theme, hooks = {}) {
@@ -31,11 +36,10 @@ export class Runner {
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
-    this.scene.background = theme.skyTexture();
-    this.scene.fog = new THREE.Fog(theme.colors.fog, 70, 175);
+    this.scene.fog = new THREE.Fog(0xffffff, 70, 175);
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 500);
 
-    const hemi = new THREE.HemisphereLight(theme.colors.hemiSky, theme.colors.hemiGround, 1.6);
+    const hemi = this.hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1.6);
     this.scene.add(hemi);
     const sun = this.sun = new THREE.DirectionalLight(0xfff1d6, 2.4);
     sun.castShadow = true;
@@ -45,11 +49,17 @@ export class Runner {
     this.scene.add(sun, sun.target);
 
     this.buildGround();
-    theme.backdrop(this.scene);
+    // zones: textures and backdrops are built once, then swapped as you travel
+    this.zoneLook = theme.zones.map((z) => {
+      const track = z.track(); track.repeat.set(1, 80);
+      const ground = z.ground(); ground.repeat.set(20, 60);
+      const backdrop = z.backdrop(); backdrop.visible = false; this.scene.add(backdrop);
+      return { sky: z.sky(), track, ground, backdrop };
+    });
+    this.upgrades = {}; this.baseMult = 1;
 
     // --- actors
-    this.player = theme.buildPlayer();
-    this.scene.add(this.player.group);
+    this.setCharacter(hooks.character || theme.characters[0].id);
     this.companion = theme.buildCompanion();
     this.scene.add(this.companion.group);
     this.chaser = theme.buildChaser();
@@ -78,13 +88,36 @@ export class Runner {
     requestAnimationFrame(this.loop);
   }
 
+  setCharacter(id) {
+    if (this.player) this.scene.remove(this.player.group);
+    this.player = this.theme.buildPlayer(id);
+    this.charId = id;
+    this.scene.add(this.player.group);
+  }
+
+  powerDur(k) { const p = this.theme.powerups[k]; return p.dur + (this.upgrades[k] || 0) * (p.step || 0); }
+
+  zoneIndexAt(d) { return Math.floor(Math.max(0, d) / this.theme.zoneLength) % this.theme.zones.length; }
+
+  applyZone(i) {
+    const z = this.theme.zones[i], look = this.zoneLook[i];
+    this.zoneLook.forEach((l, j) => (l.backdrop.visible = j === i));
+    this.scene.background = look.sky;
+    this.scene.fog.color.setHex(z.fog[0]); this.scene.fog.near = z.fog[1]; this.scene.fog.far = z.fog[2];
+    this.hemi.color.setHex(z.hemi[0]); this.hemi.groundColor.setHex(z.hemi[1]); this.hemi.intensity = z.hemi[2];
+    this.sun.intensity = z.sun;
+    this.trackMat.map = look.track; this.trackMat.needsUpdate = true;
+    this.sandMat.map = look.ground; this.sandMat.needsUpdate = true;
+    this.trackTex = look.track; this.sandTex = look.ground;
+    this.zone = i;
+  }
+
   buildGround() {
-    const th = this.theme;
-    this.trackTex = th.trackTexture();
-    this.trackTex.repeat.set(1, 80);
     const len = 320;
+    this.trackMat = new THREE.MeshToonMaterial();
+    this.sandMat = new THREE.MeshToonMaterial();
     for (let l = 0; l < 3; l++) {
-      const bed = new THREE.Mesh(new THREE.PlaneGeometry(2.3, len), new THREE.MeshToonMaterial({ map: this.trackTex }));
+      const bed = new THREE.Mesh(new THREE.PlaneGeometry(2.3, len), this.trackMat);
       bed.rotation.x = -Math.PI / 2; bed.position.set(laneX(l), 0.02, -len / 2 + 20);
       bed.receiveShadow = true;
       this.scene.add(bed);
@@ -95,9 +128,7 @@ export class Runner {
         this.scene.add(rail);
       }
     }
-    this.sandTex = th.sandTexture();
-    this.sandTex.repeat.set(20, 60);
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(240, len), new THREE.MeshToonMaterial({ map: this.sandTex }));
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(240, len), this.sandMat);
     sand.rotation.x = -Math.PI / 2; sand.position.set(0, 0, -len / 2 + 20);
     sand.receiveShadow = true;
     this.scene.add(sand);
@@ -130,6 +161,10 @@ export class Runner {
     this.powerCooldown = 8;
     this.sideNext = [-10, -10];
     this.poleNext = 0;
+    this.tunnelsBuilt = new Set();
+    this.lapZone = 0;            // zones passed this run (keeps counting after looping)
+    this.stats = { jumps: 0, slides: 0, powerups: 0, roof: 0, zones: 0 };
+    this.applyZone(0);
     this.sceneRng = mulberry(Math.floor(Math.random() * 1e9));
     this.fillScenery();
   }
@@ -157,10 +192,12 @@ export class Runner {
       if (this.onGround) {
         const sup = this.power.boots > 0;
         this.vy = sup ? SUPER_JUMP_V : JUMP_V; this.onGround = false; this.slideT = 0;
+        this.stats.jumps++;
         sup ? au && au.superJump() : au && au.jump();
       }
     } else if (a === 'down') {
       if (!this.onGround) { this.fastDrop = true; this.vy = Math.min(this.vy, -18); }
+      if (this.slideT <= 0) this.stats.slides++;
       this.slideT = 0.75; au && au.slide();
     }
   }
@@ -199,7 +236,8 @@ export class Runner {
     const len = moving ? 14 : [10, 14, 18, 24][Math.floor(this.rng() * 4)];
     let dd = d;
     if (withRamp) { this.addObstacle('ramp', lane, d, { length: 7, height: 3.0 }); dd = d + 7; }
-    const color = this.theme.trainColors[Math.floor(this.rng() * this.theme.trainColors.length)];
+    const cols = this.theme.zones[this.zoneIndexAt(d)].trainColors;
+    const color = cols[Math.floor(this.rng() * cols.length)];
     const o = this.addObstacle('train', lane, dd, { length: len, color, engine: moving, speed: moving ? 12 : 0 });
     if (!moving && !withRamp) this.trainSpan[lane] = [d, dd + len];
     else if (moving) this.trainSpan[lane] = [this.D, dd + len + 60];
@@ -281,27 +319,53 @@ export class Runner {
     }
   }
 
+  // Where the tunnel into the next zone starts, if distance d is inside one.
+  tunnelAt(d) {
+    const L = this.theme.zoneLength;
+    const k = Math.round(d / L);
+    if (k < 1) return null;
+    const b = k * L;
+    return d >= b - 3 && d <= b + TUNNEL_LEN + 3 ? b : null;
+  }
+
+  placeScenery(p, x, d, side) {
+    let g = p.group;
+    if (side > 0 && !p.span) {   // pieces are built for the left side: turn them round
+      const outer = new THREE.Group(); g.rotation.y = Math.PI; g.position.z = -p.length; outer.add(g); g = outer;
+    }
+    p.ud = p.group.userData; p.group = g; p.x = x; p.d = d;
+    g.position.set(x, 0, this.D - d);
+    this.sceneryGroup.add(g); this.scenery.push(p);
+  }
+
   fillScenery() {
+    const th = this.theme, rng = this.sceneRng, L = th.zoneLength;
+    // tunnels between zones
+    for (let k = Math.max(1, Math.floor(this.D / L)); k * L < this.D + 190; k++) {
+      if (this.tunnelsBuilt.has(k)) continue;
+      this.tunnelsBuilt.add(k);
+      this.placeScenery(th.buildTunnel(th.zones[k % th.zones.length]), 0, k * L, 0);
+    }
     while (this.sideNext[0] < this.D + 190 || this.sideNext[1] < this.D + 190) {
       const side = this.sideNext[0] <= this.sideNext[1] ? 0 : 1;
       const sgn = side ? 1 : -1;
-      const p = this.theme.sceneryPiece(this.sceneRng, sgn);
       const d = this.sideNext[side];
+      const tb = this.tunnelAt(d);
+      if (tb !== null) { this.sideNext[side] = tb + TUNNEL_LEN + 3.5; continue; }
+      const p = th.zones[this.zoneIndexAt(d)].piece(rng, sgn);
       const big = p.length > 3.5;
-      p.x = sgn * (big ? 6.4 : 5.2 + this.sceneRng() * 3);
-      p.d = d;
-      p.group.position.set(p.x, 0, this.D - d);
-      this.sceneryGroup.add(p.group);
-      this.scenery.push(p);
-      this.sideNext[side] += p.length + 0.6 + this.sceneRng() * 2.5;
+      this.placeScenery(p, sgn * (big ? 6.4 : 5.2 + rng() * 3), d, sgn);
+      this.sideNext[side] += p.length + 0.6 + rng() * 2.5;
     }
     while (this.poleNext < this.D + 190) {
-      for (const s of [-1, 1]) {
-        const p = this.theme.pole();
-        p.x = s * 4.3; p.d = this.poleNext; p.group.position.set(p.x, 0, this.D - p.d);
-        this.sceneryGroup.add(p.group); this.scenery.push(p);
-      }
-      this.poleNext += 18;
+      const d = this.poleNext;
+      const z = th.zones[this.zoneIndexAt(d)];
+      const tb = this.tunnelAt(d);
+      if (tb !== null) { this.poleNext = tb + TUNNEL_LEN + 4; continue; }
+      const first = z.pole(rng);
+      if (first.span) this.placeScenery(first, 0, d, 0);
+      else { this.placeScenery(first, -4.3, d, -1); this.placeScenery(z.pole(rng), 4.3, d, 1); }
+      this.poleNext += z.poleGap || 18;
     }
   }
 
@@ -349,7 +413,7 @@ export class Runner {
     this.t += dt;
     this.speed = Math.min(MAX_SPEED, START_SPEED + this.t * 0.11);
     this.D += this.speed * dt;
-    const mult = this.power.x2 > 0 ? 2 : 1;
+    const mult = (this.power.x2 > 0 ? 2 : 1) * this.baseMult;
     this.score += this.speed * dt * 0.6 * mult;
     this.powerCooldown -= dt;
     for (const k in this.power) this.power[k] = Math.max(0, this.power[k] - dt);
@@ -433,7 +497,8 @@ export class Runner {
           this.gears += 1; this.score += 10 * mult; this.combo++; this.comboTimer = 0.6;
           this.audio && this.audio.gear(this.combo);
         } else {
-          this.power[it.type] = th.powerups[it.type].dur;
+          this.power[it.type] = this.powerDur(it.type);
+          this.stats.powerups++;
           this.audio && this.audio.powerup();
           this.hooks.onPowerup && this.hooks.onPowerup(it.type);
         }
@@ -442,17 +507,30 @@ export class Runner {
 
     // clean up passed things
     const gone = (z) => z > 14;
-    this.obstacles = this.obstacles.filter((o) => { if (gone(this.D - o.d - o.L)) { this.world.remove(o.mesh); return false; } return true; });
+    this.obstacles = this.obstacles.filter((o) => { if (gone(this.D - o.d - o.L)) { this.world.remove(o.mesh); disposeTree(o.mesh); return false; } return true; });
     this.items = this.items.filter((it) => { if (it.taken || gone(this.D - it.d)) { this.world.remove(it.mesh); return false; } return true; });
     this.scenery = this.scenery.filter((s) => {
       const z = this.D - s.d;
       s.group.position.z = z;
-      if (s.group.userData.spin) { s.group.userData.spin.rotation.z += dt; s.group.userData.spin2.rotation.z -= dt * 2; }
-      if (z - s.length > 25) { this.sceneryGroup.remove(s.group); return false; }
+      const ud = s.ud;
+      if (ud) {
+        if (ud.spinners) for (const [obj, ax, sp] of ud.spinners) obj.rotation[ax] += dt * sp;
+        if (ud.flame) ud.flame.scale.set(1, 0.8 + Math.random() * 0.5, 1);
+        if (ud.puffs) ud.puffs.children.forEach((p, i) => { p.position.y = ((this.t * 1.2 + i * 1.6) % 6.4); p.scale.setScalar(1 + p.position.y * 0.35); });
+      }
+      if (z - s.length > 25) { this.sceneryGroup.remove(s.group); disposeTree(s.group); return false; }
       return true;
     });
 
     // scrolling ground
+    // zone change happens in the middle of the tunnel, where it's dark
+    const zi = this.zoneIndexAt(this.D - TUNNEL_LEN / 2);
+    if (zi !== this.zone && this.D > this.theme.zoneLength) {
+      this.applyZone(zi);
+      this.stats.zones++;
+      this.hooks.onZone && this.hooks.onZone(this.theme.zones[zi], this.stats.zones);
+    }
+    if (this.onGround && this.y > 2.5) this.stats.roof += this.speed * dt;
     this.trackTex.offset.y = (this.D / 320) * 80 % 1;
     this.sandTex.offset.y = (this.D / 320) * 60 % 1;
   }
@@ -462,7 +540,7 @@ export class Runner {
     this.vy += GRAVITY * dt; this.y = Math.max(this.groundAt(this.px, this.y), this.y + this.vy * dt);
     if (this.dieT > 1.3 && this.state === 'dying') {
       this.state = 'over';
-      this.hooks.onGameOver && this.hooks.onGameOver({ score: Math.floor(this.score), gears: this.gears, distance: Math.floor(this.D) });
+      this.hooks.onGameOver && this.hooks.onGameOver({ score: Math.floor(this.score), gears: this.gears, distance: Math.floor(this.D), stats: this.stats });
     }
   }
 
@@ -518,7 +596,7 @@ export class Runner {
     // camera
     let camT, lookT;
     if (this.state === 'menu') {
-      camT = new THREE.Vector3(1.4, 1.8, -4.4); lookT = new THREE.Vector3(-0.3, 1.2, 0);
+      camT = new THREE.Vector3(1.3, 1.55, -4.6); lookT = new THREE.Vector3(-0.3, 0.55, 0);
     } else {
       camT = new THREE.Vector3(this.px * 0.8, 4.6 + this.y * 0.7, 6.8);
       lookT = new THREE.Vector3(this.px * 0.85, 1.0 + this.y * 0.7, -9);
@@ -541,7 +619,7 @@ export class Runner {
 
     if (playing && this.hooks.onHud) {
       const powers = Object.entries(this.power).filter(([, v]) => v > 0)
-        .map(([k, v]) => ({ type: k, frac: v / this.theme.powerups[k].dur }));
+        .map(([k, v]) => ({ type: k, frac: v / this.powerDur(k) }));
       this.hooks.onHud({ score: Math.floor(this.score), gears: this.gears, mult: this.power.x2 > 0 ? 2 : 1, powers, chasing: this.chaseT > 0 });
     }
   }
