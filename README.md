@@ -4,7 +4,7 @@ A bright, cartoon-style 3D endless runner for phones and desktops, built with [T
 Max, a young inventor, and his robot pal Bolt are running through an Old West mining town with
 Professor Pickle hot on their heels.
 
-**Play:** https://aarcher1962-lab.github.io/runaway-game/
+**Play:** https://aarcher1962-lab.github.io/Runaway-game/
 
 ## How to play
 
