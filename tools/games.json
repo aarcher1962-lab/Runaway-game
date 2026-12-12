@@ -1,0 +1,17 @@
+{
+  "arcadeTitle": "Grandpa's Arcade",
+  "games": [
+    {
+      "id": "able", "status": "live",
+      "kid": "Able", "title": "Able's Alley", "short": "Able's Alley", "subtitle": "The Great Escape",
+      "chase": "Professor Pickle is on your tail!", "currency": "Gears",
+      "theme": "../src/games/runaway/theme.js", "export": "RunawayTheme", "storageKey": "runaway.progress.v1",
+      "color": "#1f6fd6", "bg": "#7cc8ff", "card": "#e8392b",
+      "blurb": "Dodge trains and outrun Professor Pickle through five wild zones.",
+      "desc": "Able's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Able through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners."
+    },
+    { "id": "greysen", "status": "soon", "kid": "Greysen", "title": "Greysen's Gauntlet", "card": "#3dbb5c", "blurb": "A dinosaur-park dash with a T-rex on your heels." },
+    { "id": "kami", "status": "soon", "kid": "Kami", "title": "Kami's Curtain Call", "card": "#e85aa8", "blurb": "A storybook stage adventure, from enchanted forest to Broadway lights." },
+    { "id": "finlee", "status": "soon", "kid": "Finlee", "title": "Indiana Finn", "card": "#c0703a", "blurb": "Trails, target shooting and fishing in one big outdoor adventure." }
+  ]
+}

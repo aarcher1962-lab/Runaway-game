@@ -114,3 +114,12 @@ h2 { margin: 0 0 10px; font-size: 52px; color: var(--yellow); -webkit-text-strok
 #shopBack { margin-top: 8px; width: 100%; font-size: 24px; padding: 8px; }
 @media (max-height: 700px) { .hint { display: none; } h1 { font-size: 50px; } .card { padding: 6px 10px 8px; } }
 .mult.hot { background: #e8392b; color: #fff; }
+
+/* ---------- save to home screen / bookmark ---------- */
+.saverow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 14px; color: #fff; background: rgba(15, 63, 140, .85); border: 3px solid var(--ink); border-radius: 20px; padding: 6px 12px 6px 8px; min-height: 40px; }
+.chip svg { width: 20px; height: 20px; fill: var(--yellow); }
+.steps { text-align: left; margin: 4px 0 14px; padding-left: 26px; font-weight: 800; font-size: 16px; line-height: 1.45; display: grid; gap: 10px; }
+.steps b { color: var(--yellow); }
+.steps .ic { width: 20px; height: 20px; vertical-align: -4px; color: var(--yellow); }
+#saveTitle { font-size: 38px; line-height: 1.05; }

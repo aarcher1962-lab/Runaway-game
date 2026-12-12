@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f4a">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="A family arcade page linking four personalized 3D cartoon endless-runner games, one for each grandchild, with big colorful game cards and Play buttons. Like a retro arcade menu or game launcher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; --ink: #1a1020; --yellow: #ffd23a; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; min-height: 100vh; color: #fff; font: 800 16px/1.45 Nunito, system-ui, sans-serif;
+  background: radial-gradient(circle at 50% -10%, #ff5ad9 0, transparent 45%), linear-gradient(#2a0f4a, #120626 70%); overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<style>
+header { text-align: center; padding: max(28px, env(safe-area-inset-top)) 16px 10px; }
+h1 { margin: 0; font: 400 clamp(42px, 12vw, 76px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--yellow); paint-order: stroke fill; -webkit-text-stroke: 12px var(--ink); text-shadow: 0 7px 0 var(--ink); transform: rotate(-3deg); }
+header p { margin: 14px 0 0; color: #e8d8ff; }
+</style>
+<header>
+  <h1>{{TITLE}}</h1>
+  <p>Pick your game!</p>
+</header>
+
+<style>
+main { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); max-width: 1000px; margin: 0 auto; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); }
+.game { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--c); border: 4px solid var(--ink); border-radius: 24px; padding: 14px; box-shadow: 0 8px 0 var(--ink); }
+.game img, .soonart { width: 84px; height: 84px; border-radius: 20px; border: 3px solid var(--ink); background: #fff; }
+.soonart { display: grid; place-items: center; font: 400 48px 'Lilita One', sans-serif; color: var(--c); background: #fff; }
+.info small { font-size: 13px; opacity: .9; }
+.game h2 { margin: 0; font: 400 24px/1.05 'Lilita One', sans-serif; paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
+.game p { margin: 4px 0 0; font-size: 14px; }
+.play, .soon { grid-column: 1 / -1; display: block; text-align: center; font: 400 26px 'Lilita One', sans-serif; padding: 10px; border-radius: 18px; border: 4px solid var(--ink); }
+.play { color: #fff; text-decoration: none; background: linear-gradient(#5fe07a, #3dbb5c); box-shadow: 0 6px 0 var(--ink); paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
+.play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.play:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.soon { background: rgba(0, 0, 0, .25); color: #fff; font-size: 20px; }
+.locked { filter: saturate(.75); }
+footer { text-align: center; color: #b8a8d8; font-size: 13px; padding: 0 16px 28px; }
+</style>
+<main>
+{{CARDS}}
+</main>
+<footer>Made with love by Grandpa · Each game saves its own progress on the device you play it on.</footer>
+</body>
+</html>

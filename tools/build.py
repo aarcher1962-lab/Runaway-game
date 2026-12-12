@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Builds the arcade from tools/games.json.
+
+For every live game it writes <id>/index.html, game.js, manifest.webmanifest and sw.js,
+and it rebuilds the arcade home page (index.html). All script and style URLs get a
+version stamp so phones always load matching files after an update.
+
+    python3 tools/build.py          # bump the version and rebuild everything
+"""
+import json, pathlib, html
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+cfg = json.loads((ROOT / 'tools/games.json').read_text())
+vfile = ROOT / 'tools/VERSION'
+V = int(vfile.read_text()) + 1 if vfile.exists() else 11
+vfile.write_text(str(V))
+
+template = (ROOT / 'tools/game-template.html').read_text()
+src_files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / 'src').rglob('*.js'))
+
+
+def importmap():
+    imports = {'three': '../lib/three.module.min.js'}
+    for f in src_files:
+        imports['../' + f] = f'../{f}?v={V}'
+    return '<script type="importmap">\n' + json.dumps({'imports': imports}, indent=1) + '\n</script>'
+
+
+SW = """// Lets the game work offline once it has been opened. Pages are fetched fresh
+// when online; everything else (versioned scripts, art, fonts) comes from the cache.
+const CACHE = 'arcade-%(id)s-v%(v)s';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('arcade-%(id)s-') && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const keep = (res) => { if (res && (res.ok || res.type === 'opaque')) { const c = res.clone(); caches.open(CACHE).then((cache) => cache.put(req, c)); } return res; };
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(keep).catch(() => caches.match(req)));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then(keep)));
+});
+"""
+
+for g in cfg['games']:
+    if g['status'] != 'live':
+        continue
+    d = ROOT / g['id']
+    d.mkdir(exist_ok=True)
+    esc = lambda s: html.escape(s, quote=True)
+    page = (template
+            .replace('{{IMPORTMAP}}', importmap())
+            .replace('{{TITLE}}', esc(g['title']))
+            .replace('{{SHORT}}', esc(g['short']))
+            .replace('{{SUBTITLE}}', esc(g['subtitle']))
+            .replace('{{DESC}}', esc(g['desc']))
+            .replace('{{CHASE}}', esc(g['chase']))
+            .replace('{{CURRENCY}}', esc(g['currency']))
+            .replace('{{THEME_COLOR}}', g['color'])
+            .replace('{{V}}', str(V)))
+    (d / 'index.html').write_text(page)
+    (d / 'game.js').write_text(
+        f"import {{ startGame }} from '../src/main.js';\n"
+        f"import {{ {g['export']} }} from '{g['theme']}';\n\n"
+        f"startGame({g['export']}, {{ storageKey: {json.dumps(g['storageKey'])}, title: {json.dumps(g['title'])} }});\n")
+    (d / 'manifest.webmanifest').write_text(json.dumps({
+        'name': g['title'], 'short_name': g['short'], 'id': './', 'start_url': './', 'scope': './',
+        'display': 'fullscreen', 'orientation': 'portrait',
+        'background_color': g['bg'], 'theme_color': g['color'],
+        'icons': [
+            {'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+            {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+            {'src': 'icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        ],
+    }, indent=1))
+    (d / 'sw.js').write_text(SW % {'id': g['id'], 'v': V})
+
+# ---- arcade home page
+cards = []
+for g in cfg['games']:
+    live = g['status'] == 'live'
+    art = (f'<img src="{g["id"]}/icon-192.png" alt="">' if live
+           else f'<div class="soonart">{html.escape(g["kid"][0])}</div>')
+    cta = (f'<a class="play" href="{g["id"]}/">Play</a>' if live else '<span class="soon">Coming soon</span>')
+    cards.append(f'''  <article class="game{'' if live else ' locked'}" style="--c:{g['card']}">
+    {art}
+    <div class="info"><small>{html.escape(g['kid'])}'s game</small><h2>{html.escape(g['title'])}</h2><p>{html.escape(g['blurb'])}</p></div>
+    {cta}
+  </article>''')
+hub = (ROOT / 'tools/hub-template.html').read_text()
+hub = hub.replace('{{TITLE}}', html.escape(cfg['arcadeTitle'])).replace('{{CARDS}}', '\n'.join(cards))
+(ROOT / 'index.html').write_text(hub)
+print('built version', V)

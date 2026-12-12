@@ -4,7 +4,11 @@ A bright, cartoon-style 3D endless runner for phones and desktops, built with [T
 Able, a red-headed young inventor, and his robot pal Bolt are running through an Old West mining town with
 Professor Pickle hot on their heels.
 
-**Play:** https://aarcher1962-lab.github.io/Runaway-game/
+**Grandpa's Arcade:** https://aarcher1962-lab.github.io/Runaway-game/
+**Able's Alley:** https://aarcher1962-lab.github.io/Runaway-game/able/
+
+Each game has its own link, can be added to a phone's home screen like an app (and then
+works offline), and keeps its own saved progress on each device.
 
 ## How to play
 
@@ -49,23 +53,24 @@ Progress is saved in your browser, so each device keeps its own progress.
 ## Project layout
 
 ```
-index.html, style.css      page, HUD and menus
-src/main.js                wires the game to the HUD, menus and saved scores
-src/engine/                shared endless-runner engine (reusable for every game)
-  runner.js                lanes, physics, collisions, spawning, difficulty, camera
-  input.js                 swipe + keyboard controls
-  audio.js                 synthesized sound effects and music
-  progress.js              saved gears, missions + multiplier, upgrades, unlocked runners
-  toon.js                  cartoon materials, outlines, helpers
-src/games/runaway/
-  theme.js                 runners, Bolt, Professor Pickle, obstacles, gears, power-ups
-  zones.js                 the five zones and the tunnels between them
-  parts.js                 shared shapes and sign textures
-lib/three.module.min.js    Three.js r170 (bundled so the game works without a CDN)
+index.html                 Grandpa's Arcade home page (generated)
+able/                      Able's Alley: page, app manifest, offline worker, icons (generated)
+src/main.js                game screens: HUD, menus, missions, shop
+src/save.js                Add to Home Screen / Bookmark buttons
+src/game.css               shared game styling
+src/engine/                shared endless-runner engine used by every game
+  runner.js                lanes, physics, collisions, spawning, zones, camera
+  progress.js              saved gears, missions + multiplier, upgrades, runners
+  input.js, audio.js, toon.js
+src/games/runaway/         Able's Alley art: runners, obstacles, power-ups, five zones
+lib/three.module.min.js    Three.js r170
+tools/games.json           the list of games (title, colors, theme, status)
+tools/game-template.html   page every game is built from
+tools/build.py             rebuilds every game page and the arcade home page
+tools/make_icon.py         renders a game's app icon from its 3D runner
 ```
 
-A new game (Jungle Rush, Sky Pirates…) is a new folder under `src/games/` that exports a theme
-with the same functions as `RunawayTheme`. The engine stays the same.
+To change a title or add a game: edit `tools/games.json`, then run `python3 tools/build.py`.
 
 ## Running locally
 

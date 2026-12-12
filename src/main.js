@@ -2,20 +2,22 @@ import { Runner } from './engine/runner.js';
 import { Input } from './engine/input.js';
 import { Audio } from './engine/audio.js';
 import { Progress, UPGRADE_COSTS } from './engine/progress.js';
-import { RunawayTheme, powerupIcon } from './games/runaway/theme.js';
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel) => document.querySelectorAll(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+import { setupSaving } from './save.js';
+
+// Starts one game of the arcade. Each game folder calls this with its own theme.
+export async function startGame(theme, cfg = {}) {
 // wait briefly for the cartoon font so signs on buildings use it
 try { await Promise.race([document.fonts.load('40px "Lilita One"'), new Promise((r) => setTimeout(r, 2000))]); } catch {}
 
-const theme = RunawayTheme;
 const audio = new Audio();
-const progress = new Progress(theme);
+const progress = new Progress(theme, cfg.storageKey);
 const iconURL = {};
-for (const k of Object.keys(theme.powerups)) iconURL[k] = powerupIcon(k, 96).image.toDataURL();
+for (const k of Object.keys(theme.powerups)) iconURL[k] = theme.powerupIcon(k, 96).image.toDataURL();
 
 let lastHud = '';
 let lastCheck = 0;
@@ -101,7 +103,7 @@ function renderMissions() {
 
 // ---------- shop ----------
 let shopTab = 'up';
-const CHAR_COLORS = { max: '#e8392b', rosie: '#f5cf5a', sheriff: '#b5763a' };
+const CHAR_COLORS = Object.fromEntries(theme.characters.map((c) => [c.id, c.color || '#888']));
 function renderShop() {
   const bank = progress.d.bank;
   let html;
@@ -139,7 +141,7 @@ $$('.tab').forEach((t) => (t.onclick = () => { shopTab = t.dataset.tab; renderSh
 
 // ---------- screens ----------
 function show(screen) {
-  for (const s of ['menu', 'pause', 'over', 'shop']) $(s).classList.toggle('hidden', s !== screen);
+  for (const s of ['menu', 'pause', 'over', 'shop', 'saveHelp']) $(s).classList.toggle('hidden', s !== screen);
   $('hud').classList.toggle('hidden', screen === 'menu' || screen === 'shop');
   renderMissions();
   if (screen === 'shop') renderShop();
@@ -188,6 +190,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && game.state === 'play') { game.pause(true); show('pause'); }
 });
 
+setupSaving({ title: cfg.title || theme.title });
 applyProgress();
 show('menu');
 $('loading').remove();
+}

@@ -430,9 +430,9 @@ function buildPowerup(type) {
 
 // =====================================================================
 export const CHARACTERS = [
-  { id: 'max', name: 'Able', blurb: 'The mischievous inventor', cost: 0 },
-  { id: 'rosie', name: 'Kami', blurb: 'Kami the Mechanic', cost: 1200 },
-  { id: 'sheriff', name: 'Sheriff Able', blurb: 'Able in his Old West best', cost: 2500 },
+  { id: 'max', name: 'Able', blurb: 'The mischievous inventor', cost: 0, color: '#e8392b' },
+  { id: 'rosie', name: 'Kami', blurb: 'Kami the Mechanic', cost: 1200, color: '#f5cf5a' },
+  { id: 'sheriff', name: 'Sheriff Able', blurb: 'Able in his Old West best', cost: 2500, color: '#b5763a' },
 ];
 
 export const RunawayTheme = {
@@ -459,4 +459,5 @@ export const RunawayTheme = {
   },
   buildCollectible: buildGear,
   buildPowerup,
+  powerupIcon,
 };

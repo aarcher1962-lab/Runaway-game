@@ -2,128 +2,70 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#1f6fd6">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Able's Alley</title>
-<meta name="claude:search" content="Able's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Able through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f4a">
+<title>Grandpa&#x27;s Arcade</title>
+<meta name="claude:search" content="A family arcade page linking four personalized 3D cartoon endless-runner games, one for each grandchild, with big colorful game cards and Play buttons. Like a retro arcade menu or game launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
-<script type="importmap">
-{
- "imports": {
-  "three": "./lib/three.module.min.js",
-  "./src/engine/audio.js": "./src/engine/audio.js?v=10",
-  "./src/engine/input.js": "./src/engine/input.js?v=10",
-  "./src/engine/progress.js": "./src/engine/progress.js?v=10",
-  "./src/engine/runner.js": "./src/engine/runner.js?v=10",
-  "./src/engine/toon.js": "./src/engine/toon.js?v=10",
-  "./src/games/runaway/parts.js": "./src/games/runaway/parts.js?v=10",
-  "./src/games/runaway/theme.js": "./src/games/runaway/theme.js?v=10",
-  "./src/games/runaway/zones.js": "./src/games/runaway/zones.js?v=10",
-  "./src/main.js": "./src/main.js?v=10"
- }
-}
-</script>
+<style>
+:root { color-scheme: dark; --ink: #1a1020; --yellow: #ffd23a; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; min-height: 100vh; color: #fff; font: 800 16px/1.45 Nunito, system-ui, sans-serif;
+  background: radial-gradient(circle at 50% -10%, #ff5ad9 0, transparent 45%), linear-gradient(#2a0f4a, #120626 70%); overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
-<canvas id="game"></canvas>
+<style>
+header { text-align: center; padding: max(28px, env(safe-area-inset-top)) 16px 10px; }
+h1 { margin: 0; font: 400 clamp(42px, 12vw, 76px)/1 'Lilita One', 'Arial Black', sans-serif; color: var(--yellow); paint-order: stroke fill; -webkit-text-stroke: 12px var(--ink); text-shadow: 0 7px 0 var(--ink); transform: rotate(-3deg); }
+header p { margin: 14px 0 0; color: #e8d8ff; }
+</style>
+<header>
+  <h1>Grandpa&#x27;s Arcade</h1>
+  <p>Pick your game!</p>
+</header>
 
-<!-- In-game HUD -->
-<div id="hud" class="hidden">
-  <div class="top">
-    <div class="scorebox">
-      <div id="score" class="big">0</div>
-      <div id="mult" class="mult">x1</div>
-    </div>
-    <div class="right">
-      <div class="pill gears"><svg viewBox="0 0 24 24" class="gicon"><path d="M12 1.5l1.6 2.8 3.1-.9.4 3.2 3 1.2-1.4 2.9 1.9 2.6-2.8 1.6.3 3.2-3.2.1-1.1 3-2.9-1.3-2.6 1.9-1.6-2.8-3.2.3-.1-3.2-3-1.1 1.3-2.9L1.6 9.4l2.8-1.6-.3-3.2 3.2-.1 1.1-3 2.9 1.3z" fill="#ffc21a" stroke="#7a4a00" stroke-width="1.2"/><circle cx="12" cy="12" r="3.2" fill="#7a4a00"/></svg><span id="gears">0</span></div>
-      <button id="pauseBtn" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
-    </div>
-  </div>
-  <div id="powers"></div>
-  <div id="chase" class="chase hidden">Professor Pickle is on your tail!</div>
-  <div id="zoneBanner" class="zonebanner hidden"><small>Now entering</small><span></span></div>
-  <div id="toasts"></div>
-</div>
-
-<!-- Title screen -->
-<div id="menu" class="screen">
-  <div class="logo">
-    <h1>Able's Alley</h1>
-    <div class="ribbon">The Great Escape</div>
-  </div>
-  <div class="spacer"></div>
-  <div class="card missions">
-    <div class="cardhead"><span>Missions</span><b class="multb">x<span class="multv">1</span> score</b></div>
-    <ul class="mlist"></ul>
-  </div>
-  <div class="stats">
-    <div><span>Best</span><b id="best">0</b></div>
-    <div><span>Gears</span><b class="bankv">0</b></div>
-  </div>
-  <div class="btnrow">
-    <button id="shopBtn" class="btn alt small">Shop</button>
-    <button id="playBtn" class="btn go">Tap to Run</button>
-  </div>
-  <p class="hint">Swipe ← → change lanes · ↑ jump · ↓ slide · Keys: arrows or WASD</p>
-  <button id="muteBtn" class="round mute" aria-label="Sound on/off"></button>
-</div>
-
-<!-- Shop (bottom sheet so the runner shows above it) -->
-<div id="shop" class="screen sheetwrap hidden">
-  <div class="sheet">
-    <div class="sheethead">
-      <h2>Gear Shop</h2>
-      <div class="pill gears small"><span class="bankv">0</span> gears</div>
-    </div>
-    <div class="tabs" role="tablist">
-      <button class="tab on" data-tab="up">Power-ups</button>
-      <button class="tab" data-tab="run">Runners</button>
-    </div>
-    <div id="shopList" class="shoplist"></div>
-    <button id="shopBack" class="btn go">Done</button>
-  </div>
-</div>
-
-<!-- Pause -->
-<div id="pause" class="screen dim hidden">
-  <div class="panel">
-    <h2>Paused</h2>
-    <div class="card missions inpanel">
-      <div class="cardhead"><span>Missions</span><b class="multb">x<span class="multv">1</span> score</b></div>
-      <ul class="mlist"></ul>
-    </div>
-    <button id="resumeBtn" class="btn go">Resume</button>
-    <button id="quitBtn" class="btn alt">Main Menu</button>
-  </div>
-</div>
-
-<!-- Game over -->
-<div id="over" class="screen dim hidden">
-  <div class="panel">
-    <h2>Caught!</h2>
-    <div id="newBest" class="badge hidden">New best!</div>
-    <div class="rows">
-      <div><span>Score</span><b id="oScore">0</b></div>
-      <div><span>Gears</span><b id="oGears">0</b></div>
-      <div><span>Distance</span><b id="oDist">0 m</b></div>
-      <div><span>Best</span><b id="oBest">0</b></div>
-    </div>
-    <div id="levelUp" class="levelup hidden">Mission set complete!<br>Score multiplier now <b>x<span class="multv">1</span></b></div>
-    <div class="card missions inpanel">
-      <div class="cardhead"><span>Missions</span><b class="multb">x<span class="multv">1</span> score</b></div>
-      <ul class="mlist"></ul>
-    </div>
-    <button id="againBtn" class="btn go">Run Again</button>
-    <button id="menuBtn" class="btn alt">Main Menu</button>
-  </div>
-</div>
-
-<div id="loading">Loading…</div>
-<script type="module" src="src/main.js?v=10"></script>
+<style>
+main { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); max-width: 1000px; margin: 0 auto; padding: 16px 16px max(28px, env(safe-area-inset-bottom)); }
+.game { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--c); border: 4px solid var(--ink); border-radius: 24px; padding: 14px; box-shadow: 0 8px 0 var(--ink); }
+.game img, .soonart { width: 84px; height: 84px; border-radius: 20px; border: 3px solid var(--ink); background: #fff; }
+.soonart { display: grid; place-items: center; font: 400 48px 'Lilita One', sans-serif; color: var(--c); background: #fff; }
+.info small { font-size: 13px; opacity: .9; }
+.game h2 { margin: 0; font: 400 24px/1.05 'Lilita One', sans-serif; paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
+.game p { margin: 4px 0 0; font-size: 14px; }
+.play, .soon { grid-column: 1 / -1; display: block; text-align: center; font: 400 26px 'Lilita One', sans-serif; padding: 10px; border-radius: 18px; border: 4px solid var(--ink); }
+.play { color: #fff; text-decoration: none; background: linear-gradient(#5fe07a, #3dbb5c); box-shadow: 0 6px 0 var(--ink); paint-order: stroke fill; -webkit-text-stroke: 6px var(--ink); }
+.play:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.play:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.soon { background: rgba(0, 0, 0, .25); color: #fff; font-size: 20px; }
+.locked { filter: saturate(.75); }
+footer { text-align: center; color: #b8a8d8; font-size: 13px; padding: 0 16px 28px; }
+</style>
+<main>
+  <article class="game" style="--c:#e8392b">
+    <img src="able/icon-192.png" alt="">
+    <div class="info"><small>Able's game</small><h2>Able&#x27;s Alley</h2><p>Dodge trains and outrun Professor Pickle through five wild zones.</p></div>
+    <a class="play" href="able/">Play</a>
+  </article>
+  <article class="game locked" style="--c:#3dbb5c">
+    <div class="soonart">G</div>
+    <div class="info"><small>Greysen's game</small><h2>Greysen&#x27;s Gauntlet</h2><p>A dinosaur-park dash with a T-rex on your heels.</p></div>
+    <span class="soon">Coming soon</span>
+  </article>
+  <article class="game locked" style="--c:#e85aa8">
+    <div class="soonart">K</div>
+    <div class="info"><small>Kami's game</small><h2>Kami&#x27;s Curtain Call</h2><p>A storybook stage adventure, from enchanted forest to Broadway lights.</p></div>
+    <span class="soon">Coming soon</span>
+  </article>
+  <article class="game locked" style="--c:#c0703a">
+    <div class="soonart">F</div>
+    <div class="info"><small>Finlee's game</small><h2>Indiana Finn</h2><p>Trails, target shooting and fishing in one big outdoor adventure.</p></div>
+    <span class="soon">Coming soon</span>
+  </article>
+</main>
+<footer>Made with love by Grandpa · Each game saves its own progress on the device you play it on.</footer>
 </body>
 </html>

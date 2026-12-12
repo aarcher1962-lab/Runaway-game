@@ -19,17 +19,18 @@ const MISSION_TYPES = {
 };
 
 export class Progress {
-  constructor(theme) {
+  constructor(theme, key = KEY) {
     this.theme = theme;
+    this.key = key;
     let d = null;
-    try { d = JSON.parse(localStorage.getItem(KEY)); } catch {}
+    try { d = JSON.parse(localStorage.getItem(key)); } catch {}
     // carry over scores saved by the first version of the game
-    const old = (k, def) => { try { const v = localStorage.getItem('runaway.' + k); return v === null ? def : JSON.parse(v); } catch { return def; } };
+    const old = (k, def) => { if (key !== KEY) return def; try { const v = localStorage.getItem('runaway.' + k); return v === null ? def : JSON.parse(v); } catch { return def; } };
     this.d = Object.assign({ best: old('best', 0), bank: old('bank', 0), level: 1, missions: null, upgrades: {}, owned: [theme.characters[0].id], selected: theme.characters[0].id }, d || {});
     if (!this.d.missions) this.d.missions = this.makeSet(this.d.level);
     this.save();
   }
-  save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch {} }
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch {} }
 
   get mult() { return this.d.level; }
 
