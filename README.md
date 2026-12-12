@@ -5,10 +5,17 @@ Able, a red-headed young inventor, and his robot pal Bolt are running through an
 Professor Pickle hot on their heels.
 
 **Grandpa's Arcade:** https://aarcher1962-lab.github.io/Runaway-game/
-**Able's Alley:** https://aarcher1962-lab.github.io/Runaway-game/able/
+
+| Game | For | Link |
+|---|---|---|
+| Able's Alley | Able | https://aarcher1962-lab.github.io/Runaway-game/able/ |
+| Greysen's Gauntlet | Greysen | https://aarcher1962-lab.github.io/Runaway-game/greysen/ |
+| Kami's Curtain Call | Kami | https://aarcher1962-lab.github.io/Runaway-game/kami/ |
+| Indiana Finn | Finlee | https://aarcher1962-lab.github.io/Runaway-game/finlee/ |
 
 Each game has its own link, can be added to a phone's home screen like an app (and then
-works offline), and keeps its own saved progress on each device.
+works offline), and keeps its own saved progress on each device. Indiana Finn also stops
+at every new area for a challenge: target range, fishing, a cartoon hunt or clay pigeons.
 
 ## How to play
 

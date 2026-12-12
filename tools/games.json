@@ -60,12 +60,22 @@
     },
     {
       "id": "finlee",
-      "status": "soon",
+      "status": "live",
       "kid": "Finlee",
       "title": "Indiana Finn",
       "card": "#c0703a",
-      "blurb": "Trails, target shooting and fishing in one big outdoor adventure.",
-      "icon": "coin"
+      "blurb": "Run the trails, then stop for target shooting, fishing, hunting and clay pigeons.",
+      "icon": "coin",
+      "short": "Indiana Finn",
+      "subtitle": "Trail of Adventure",
+      "chase": "A grizzly is on your trail!",
+      "currency": "Coins",
+      "theme": "../src/games/finlee/theme.js",
+      "export": "FinnTheme",
+      "storageKey": "finlee.progress.v1",
+      "color": "#6b4a2a",
+      "bg": "#9ad4ff",
+      "desc": "Indiana Finn is a 3D cartoon outdoor adventure runner. Swipe between three tracks through Pine Ridge Trail, Lakeside, Lost Temple Ruins, Canyon Rapids and Snowy Summit while a grizzly bear gives chase and a bald eagle flies alongside. Each new area stops for a tap-to-play challenge: a target range, a fishing hole, a cartoon deer, turkey and duck hunt, or clay pigeons."
     }
   ]
 }

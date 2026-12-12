@@ -1,6 +1,6 @@
 // Lets the game work offline once it has been opened. Pages are fetched fresh
 // when online; everything else (versioned scripts, art, fonts) comes from the cache.
-const CACHE = 'arcade-kami-v20';
+const CACHE = 'arcade-kami-v22';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('arcade-kami-') && k !== CACHE) await caches.delete(k);

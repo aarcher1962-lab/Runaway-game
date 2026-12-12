@@ -100,7 +100,7 @@ function buildPtero() {
 }
 
 // ---------------- obstacles ----------------
-function buildLog() {   // jump over
+export function buildLog() {   // jump over
   const g = new THREE.Group();
   const log = cylinder(0.45, 2.1, 0x8a5428, 0, 0.45, -0.3); log.rotation.z = Math.PI / 2; g.add(log);
   [-1.06, 1.06].forEach((x) => { const e = cylinder(0.4, 0.04, 0xe8c08a, x, 0.45, -0.3); e.rotation.z = Math.PI / 2; g.add(e); });
@@ -112,7 +112,7 @@ function buildLog() {   // jump over
   return shadows(g);
 }
 let duckMats = null;
-function buildBranch() {   // slide under
+export function buildBranch() {   // slide under
   const g = new THREE.Group();
   [-1.15, 1.15].forEach((x) => g.add(cylinder(0.22, 3.2, 0x7a4a24, x, 1.6, -0.2)));
   const bar = cylinder(0.28, 2.7, 0x8a5428, 0, 2.0, -0.2); bar.rotation.z = Math.PI / 2; g.add(bar);
@@ -177,7 +177,7 @@ function bigLeaves(rng) {
   }
   return { group: shadows(g), length: 2.5 };
 }
-function mossyRock(rng) {
+export function mossyRock(rng) {
   const g = new THREE.Group();
   const r = 1 + rng();
   const m = new THREE.Mesh(rockGeo, toon(0x7a7a6a)); m.scale.set(r, r * 0.7, r); m.position.set(-r, r * 0.5, -r); g.add(m);
@@ -295,7 +295,7 @@ function swampBackdrop() {
   return grp;
 }
 
-function rockPillar(rng) {
+export function rockPillar(rng) {
   const g = new THREE.Group();
   let y = 0;
   const n = 3 + Math.floor(rng() * 3);
@@ -335,7 +335,7 @@ function ribArch() {
   const rib = new THREE.Mesh(new THREE.TorusGeometry(4.9, 0.28, 8, 36, Math.PI), toon(0xfff6e0)); rib.position.y = 0.2; g.add(rib);
   return { group: shadows(g), length: 0.6, span: true };
 }
-function canyonBackdrop() {
+export function canyonBackdrop() {
   const grp = new THREE.Group();
   const rand = mulberry(71);
   for (let i = 0; i < 16; i++) {

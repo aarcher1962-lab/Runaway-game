@@ -117,6 +117,17 @@ export function buildKid(id = 'max') {
     hood.position.y = 0.2; hood.rotation.x = 0.75; head.add(hood);
     for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon(0xffc21a)); const a = 0.2 + i * 0.4; sp.position.set(0, 0.2 + Math.cos(a) * 0.4, Math.sin(a) * 0.4); sp.rotation.x = a; head.add(sp); }
     [-0.13, 0.13].forEach((x) => { head.add(ball(0.07, 0xffffff, x, 0.55, -0.12)); head.add(ball(0.035, 0x22140c, x, 0.56, -0.18)); });
+  } else if (o.hat === 'bucket') {                        // outdoorsman's bucket hat
+    head.add(cylinder(0.36, 0.3, o.hatColor, 0, 0.44, 0));
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 0.14, 20, 1, true), toon(o.hatColor)); brim.material.side = THREE.DoubleSide; brim.position.y = 0.3; head.add(brim);
+    head.add(cylinder(0.365, 0.06, o.hatBand || 0x5a4a2a, 0, 0.36, 0));
+  } else if (o.hat === 'pith') {                          // explorer's pith helmet
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), toon(o.hatColor)); dome.position.y = 0.3; head.add(dome);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.08, 20, 1, true), toon(o.hatColor)); brim.material.side = THREE.DoubleSide; brim.position.y = 0.28; head.add(brim);
+    head.add(cylinder(0.405, 0.06, o.hatBand || 0x5a3418, 0, 0.34, 0));
+  } else if (o.hat === 'blazecap') {                      // blaze-orange hunting cap, worn forward
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), toon(o.hatColor)); dome.position.y = 0.27; head.add(dome);
+    head.add(box(0.42, 0.05, 0.3, o.hatColor, 0, 0.3, -0.42));
   } else if (o.hat === 'tophat') {                        // showstopper top hat
     head.add(cylinder(0.5, 0.04, 0x1a1a24, 0, 0.47, 0));
     head.add(cylinder(0.27, 0.5, 0x1a1a24, 0, 0.73, 0));

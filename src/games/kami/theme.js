@@ -253,13 +253,13 @@ function underwaterBackdrop() {
   return grp;
 }
 
-function snowPine(rng) {
+export function snowPine(rng) {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6 - i * 0.4, 1.8, 10), toon(0x2e6a5a)); c.position.set(-1.5, 1.5 + i * 1.1, -1.5); g.add(c); const s = new THREE.Mesh(new THREE.ConeGeometry(1.2 - i * 0.35, 0.6, 10), toon(0xffffff)); s.position.set(-1.5, 2.2 + i * 1.1, -1.5); g.add(s); }
   g.add(cylinder(0.2, 0.8, 0x6a4a3a, -1.5, 0.4, -1.5));
   return { group: shadows(g), length: 3 };
 }
-function iceCrystals(rng) {
+export function iceCrystals(rng) {
   const g = new THREE.Group();
   for (let i = 0; i < 4; i++) { const h = 1 + rng() * 2.5; const m = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), glow(0x8ae8ff, 0.6)); m.scale.set(0.4, h, 0.4); m.position.set(-0.8 - rng() * 1.5, h * 0.55, -rng() * 2); m.rotation.z = (rng() - 0.5) * 0.6; g.add(m); }
   return { group: g, length: 2.5 };
@@ -284,7 +284,7 @@ function iciclePost() {
   const l = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), glow(0x8ae8ff, 1.2)); l.position.y = 3.5; g.add(l);
   return { group: g, length: 0.5 };
 }
-function snowBackdrop() {
+export function snowBackdrop() {
   const grp = new THREE.Group();
   const rand = mulberry(111);
   for (let i = 0; i < 12; i++) { const r = 14 + rand() * 20, h = 25 + rand() * 30; const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), toon(0xe8f4ff)); m.position.set((i % 2 ? 1 : -1) * (40 + rand() * 80), h / 2 - 2, -150 - rand() * 120); grp.add(m); }

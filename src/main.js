@@ -23,6 +23,7 @@ for (const k of Object.keys(theme.powerups)) iconURL[k] = theme.powerupIcon(k, 9
 let lastHud = '';
 let lastCheck = 0;
 let zoneTimer = 0;
+let inChallenge = false;
 
 const game = new Runner($('game'), theme, {
   audio,
@@ -46,7 +47,21 @@ const game = new Runner($('game'), theme, {
       for (const m of progress.check(runData())) { toast('Mission complete!', progress.text(m)); audio.powerup(); }
     }
   },
-  onZone(zone) {
+  async onZone(zone, count) {
+    if (theme.challenge) {          // Indiana Finn: stop the run for a challenge
+      inChallenge = true;
+      game.pause(true);
+      $('hud').classList.add('hidden');
+      const r = await theme.challenge(count, { audio });
+      game.gears += r.coins;
+      game.score += r.points * progress.mult;
+      game.stats.challenges = (game.stats.challenges || 0) + 1;
+      game.invulnT = 1.5;
+      $('hud').classList.remove('hidden');
+      inChallenge = false;
+      game.pause(false);
+      toast(r.title + ' done!', `+${r.coins} ${(theme.currency || 'gears').toLowerCase()}`);
+    }
     const b = $('zoneBanner');
     b.querySelector('span').textContent = zone.name;
     b.classList.remove('hidden');
@@ -188,7 +203,7 @@ $('muteBtn').innerHTML = speaker(audio.muted);
 $('muteBtn').onclick = (e) => { e.stopPropagation(); audio.unlock(); $('muteBtn').innerHTML = speaker(audio.toggleMute()); };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && game.state === 'play') { game.pause(true); show('pause'); }
+  if (document.hidden && game.state === 'play' && !inChallenge) { game.pause(true); show('pause'); }
 });
 
 setupSaving({ title: cfg.title || theme.title });
