@@ -5,6 +5,7 @@ import asyncio, sys, pathlib
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw
 gid, base, bg = sys.argv[1], sys.argv[2], sys.argv[3]
+k = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0   # runner's size (e.g. 0.88 for a smaller kid)
 out = pathlib.Path(__file__).resolve().parent.parent / gid
 async def main():
     async with async_playwright() as p:
@@ -20,7 +21,7 @@ async def main():
           game.zoneLook.forEach((l) => (l.backdrop.visible = false));
           const f = game.frame.bind(game);
           game.frame = (dt) => {{ f(dt); game.camera.fov = 40; game.camera.aspect = 1; game.camera.updateProjectionMatrix();
-            game.camera.position.set(0.45, 1.98, -2.15); game.camera.lookAt(0, 1.8, 0); game.renderer.render(game.scene, game.camera); }};
+            game.camera.position.set(0.45 * {k}, 1.98 * {k}, -2.15 * {k}); game.camera.lookAt(0, 1.8 * {k}, 0); game.renderer.render(game.scene, game.camera); }};
         }}""")
         await pg.wait_for_timeout(1500)
         await pg.screenshot(path=str(out / '_raw.png'))

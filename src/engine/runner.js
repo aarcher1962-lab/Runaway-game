@@ -3,7 +3,6 @@
 // movement, physics, collisions, spawning, difficulty, scoring and the camera.
 import * as THREE from 'three';
 import { mulberry } from './toon.js';
-import { TUNNEL_LEN } from '../games/runaway/zones.js';
 
 const LANE_W = 2.5;
 const GRAVITY = -44;
@@ -11,8 +10,8 @@ const JUMP_V = 14;
 const SUPER_JUMP_V = 20.5;
 const STEP_UP = 0.65;          // how high a surface can be and still be stepped onto
 const SPAWN_AHEAD = 140;
-const START_SPEED = 15;
-const MAX_SPEED = 34;
+// default difficulty; a theme can override any of these with theme.difficulty
+const DIFFICULTY = { startSpeed: 15, maxSpeed: 34, accel: 0.11, minGap: 19, movingTrainsAfter: 15, doubleTrains: 0.35, maxHurdles: 3 };
 const PLAYER_HALF_W = 0.32;
 const PLAYER_HALF_D = 0.3;
 const STAND_H = 1.75, SLIDE_H = 0.85;
@@ -27,6 +26,8 @@ export class Runner {
   constructor(canvas, theme, hooks = {}) {
     this.theme = theme;
     this.hooks = hooks;
+    this.diff = { ...DIFFICULTY, ...(theme.difficulty || {}) };
+    this.tunnelLen = theme.tunnelLength || 30;
     this.audio = hooks.audio;
     this.rng = Math.random;
 
@@ -151,7 +152,7 @@ export class Runner {
     for (const o of [...(this.obstacles || []), ...(this.items || [])]) this.world.remove(o.mesh);
     for (const s of this.scenery || []) this.sceneryGroup.remove(s.group);
     this.obstacles = []; this.items = []; this.scenery = [];
-    this.D = 0; this.t = 0; this.speed = START_SPEED;
+    this.D = 0; this.t = 0; this.speed = this.diff.startSpeed;
     this.score = 0; this.gears = 0; this.combo = 0; this.comboTimer = 0;
     this.lane = 1; this.prevLane = 1; this.px = 0; this.prevPx = 0;
     this.y = 0; this.vy = 0; this.onGround = true; this.slideT = 0; this.fastDrop = false;
@@ -283,7 +284,7 @@ export class Runner {
 
     if (r < 0.38) {
       // trains: one or two lanes, maybe with a ramp so you can run on the roofs
-      const want = rng() < 0.35 + level * 0.3 ? 2 : 1;
+      const want = rng() < this.diff.doubleTrains + level * 0.3 ? 2 : 1;
       const lanes = free.slice().sort(() => rng() - 0.5).slice(0, want);
       for (const l of lanes) {
         const blocked = this.lanesBlockedByTrains(d, d + 30, l);
@@ -294,13 +295,13 @@ export class Runner {
       if (gearLane >= 0 && lanes.includes(gearLane)) gearLane = free.find((l) => !lanes.includes(l)) ?? -1;
     } else if (r < 0.86) {
       // hurdles
-      const n = 1 + (rng() < 0.3 + level * 0.4 ? 1 : 0) + (rng() < level * 0.3 ? 1 : 0);
+      const n = Math.min(this.diff.maxHurdles, 1 + (rng() < 0.3 + level * 0.4 ? 1 : 0) + (rng() < level * 0.3 ? 1 : 0));
       const lanes = free.slice().sort(() => rng() - 0.5).slice(0, n);
       for (const l of lanes) {
         const k = rng();
         this.addObstacle(k < 0.4 ? 'barrier' : k < 0.75 ? 'beam' : 'cart', l, d);
       }
-    } else if (this.t > 15) {
+    } else if (this.t > this.diff.movingTrainsAfter) {
       // an oncoming runaway express! only in a lane with nothing else ahead
       const l = [0, 1, 2].find((x) => this.laneEnd[x] < this.D + 5 && this.lanesBlockedByTrains(this.D, d + 60, x) < 2);
       if (l !== undefined) {
@@ -325,7 +326,7 @@ export class Runner {
     const k = Math.round(d / L);
     if (k < 1) return null;
     const b = k * L;
-    return d >= b - 3 && d <= b + TUNNEL_LEN + 3 ? b : null;
+    return d >= b - 3 && d <= b + this.tunnelLen + 3 ? b : null;
   }
 
   placeScenery(p, x, d, side) {
@@ -351,7 +352,7 @@ export class Runner {
       const sgn = side ? 1 : -1;
       const d = this.sideNext[side];
       const tb = this.tunnelAt(d);
-      if (tb !== null) { this.sideNext[side] = tb + TUNNEL_LEN + 3.5; continue; }
+      if (tb !== null) { this.sideNext[side] = tb + this.tunnelLen + 3.5; continue; }
       const p = th.zones[this.zoneIndexAt(d)].piece(rng, sgn);
       const big = p.length > 3.5;
       this.placeScenery(p, sgn * (big ? 6.4 : 5.2 + rng() * 3), d, sgn);
@@ -361,7 +362,7 @@ export class Runner {
       const d = this.poleNext;
       const z = th.zones[this.zoneIndexAt(d)];
       const tb = this.tunnelAt(d);
-      if (tb !== null) { this.poleNext = tb + TUNNEL_LEN + 4; continue; }
+      if (tb !== null) { this.poleNext = tb + this.tunnelLen + 4; continue; }
       const first = z.pole(rng);
       if (first.span) this.placeScenery(first, 0, d, 0);
       else { this.placeScenery(first, -4.3, d, -1); this.placeScenery(z.pole(rng), 4.3, d, 1); }
@@ -411,7 +412,8 @@ export class Runner {
   update(dt) {
     const th = this.theme;
     this.t += dt;
-    this.speed = Math.min(MAX_SPEED, START_SPEED + this.t * 0.11);
+    const df = this.diff;
+    this.speed = Math.min(df.maxSpeed, df.startSpeed + this.t * df.accel);
     this.D += this.speed * dt;
     const mult = (this.power.x2 > 0 ? 2 : 1) * this.baseMult;
     this.score += this.speed * dt * 0.6 * mult;
@@ -425,7 +427,7 @@ export class Runner {
     // spawn ahead
     while (this.nextRowD < this.D + SPAWN_AHEAD) {
       this.spawnRow(this.nextRowD);
-      const gap = Math.max(19, 32 - (this.speed - START_SPEED) * 0.65);
+      const gap = Math.max(this.diff.minGap, 32 - (this.speed - this.diff.startSpeed) * 0.65);
       this.nextRowD += gap + this.rng() * 8;
     }
     this.fillScenery();
@@ -524,7 +526,7 @@ export class Runner {
 
     // scrolling ground
     // zone change happens in the middle of the tunnel, where it's dark
-    const zi = this.zoneIndexAt(this.D - TUNNEL_LEN / 2);
+    const zi = this.zoneIndexAt(this.D - this.tunnelLen / 2);
     if (zi !== this.zone && this.D > this.theme.zoneLength) {
       this.applyZone(zi);
       this.stats.zones++;
@@ -581,12 +583,13 @@ export class Runner {
 
     // chaser: close when chasing, off-screen otherwise, catches you when you crash
     const H = this.chaser.group;
-    let cz = this.chaseT > 0 ? 3.4 : 16;
-    if (this.state === 'dying' || this.state === 'over') cz = 2.0;
+    const co = { x: 1.1, z: 3.4, caught: 2.0, ...(this.theme.chaserOffset || {}) };
+    let cz = this.chaseT > 0 ? co.z : 16 + co.z;
+    if (this.state === 'dying' || this.state === 'over') cz = co.caught;
     if (this.state === 'menu') cz = 30;
     this.chaserZ += (cz - this.chaserZ) * Math.min(1, dt * (this.state === 'dying' ? 3 : 1.5));
-    H.position.set(this.px + (this.lane === 0 ? 1.1 : -1.1), 0, this.chaserZ);
-    H.visible = this.chaserZ < 12;
+    H.position.set(this.px + (this.lane === 0 ? co.x : -co.x), 0, this.chaserZ);
+    H.visible = this.chaserZ < 12 + co.z;
     if (this.state === 'play' || this.state === 'dying') this.chaser.animate(dt, this.speed);
 
     // shield bubble

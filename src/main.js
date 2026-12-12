@@ -15,6 +15,7 @@ export async function startGame(theme, cfg = {}) {
 try { await Promise.race([document.fonts.load('40px "Lilita One"'), new Promise((r) => setTimeout(r, 2000))]); } catch {}
 
 const audio = new Audio();
+if (theme.music) audio.setSong(theme.music);
 const progress = new Progress(theme, cfg.storageKey);
 const iconURL = {};
 for (const k of Object.keys(theme.powerups)) iconURL[k] = theme.powerupIcon(k, 96).image.toDataURL();
@@ -191,6 +192,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 setupSaving({ title: cfg.title || theme.title });
+// shrink a long title so it fits on narrow phones
+const fitTitle = () => { const h = document.querySelector('h1'); if (!h) return; h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize); while (h.getBoundingClientRect().width > window.innerWidth * 0.76 && fs > 26) { fs -= 2; h.style.fontSize = fs + 'px'; } };
+fitTitle(); window.addEventListener('resize', fitTitle);
 applyProgress();
 show('menu');
 $('loading').remove();

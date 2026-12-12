@@ -6,16 +6,17 @@ const KEY = 'runaway.progress.v1';
 export const UPGRADE_COSTS = [150, 400, 900, 1800, 3500];
 
 const r50 = (n) => Math.round(n / 50) * 50;
+// {c} = the game's collectible (gears, eggs, notes...), {roof} = what you run on top of
 const MISSION_TYPES = {
-  gears:    { make: (L) => 30 + 15 * L,           text: (n) => `Collect ${n} gears in one run`,   val: (r) => r.gears },
+  gears:    { make: (L) => 30 + 15 * L,           text: (n, z, w) => `Collect ${n} ${w.c} in one run`,   val: (r) => r.gears },
   dist:     { make: (L) => r50(500 + 250 * L),    text: (n) => `Run ${n} m in one run`,           val: (r) => r.dist },
   score:    { make: (L) => r50(1500 + 1200 * L) * 2, text: (n) => `Score ${n.toLocaleString()} in one run`, val: (r) => r.score },
   jumps:    { make: (L) => 12 + 4 * L,            text: (n) => `Jump ${n} times in one run`,      val: (r) => r.jumps },
   slides:   { make: (L) => 8 + 3 * L,             text: (n) => `Slide ${n} times in one run`,     val: (r) => r.slides },
   powerups: { make: (L) => 2 + Math.floor(L / 2), text: (n) => `Grab ${n} power-ups in one run`,  val: (r) => r.powerups },
-  roof:     { make: (L) => r50(50 + 30 * L) || 50, text: (n) => `Run ${n} m on train roofs in one run`, val: (r) => r.roof },
+  roof:     { make: (L) => r50(50 + 30 * L) || 50, text: (n, z, w) => `Run ${n} m on ${w.roof} in one run`, val: (r) => r.roof },
   zone:     { make: (L) => Math.min(4, 1 + Math.floor(L / 2)), text: (n, zones) => `Reach the ${zones[n].name}`, val: (r) => r.zones },
-  total:    { make: (L) => 150 + 100 * L,         text: (n) => `Collect ${n} gears in total`,     val: (r, m) => (m.total || 0) + r.gears, cumulative: true },
+  total:    { make: (L) => 150 + 100 * L,         text: (n, z, w) => `Collect ${n} ${w.c} in total`,     val: (r, m) => (m.total || 0) + r.gears, cumulative: true },
 };
 
 export class Progress {
@@ -38,10 +39,18 @@ export class Progress {
     const rng = mulberry(level * 7919 + 13);
     const L = level - 1;
     const types = Object.keys(MISSION_TYPES).sort(() => rng() - 0.5).slice(0, 3);
-    return types.map((type) => ({ type, n: MISSION_TYPES[type].make(L), done: false, total: 0 }));
+    const ease = this.theme.missionEase || 1;   // < 1 makes targets smaller for little ones
+    return types.map((type) => {
+      let n = MISSION_TYPES[type].make(L);
+      if (type !== 'zone') n = Math.max(1, Math.round(n * ease / (n >= 100 ? 10 : 1)) * (n >= 100 ? 10 : 1));
+      return { type, n, done: false, total: 0 };
+    });
   }
 
-  text(m) { return MISSION_TYPES[m.type].text(m.n, this.theme.zones); }
+  text(m) {
+    const w = { c: (this.theme.currency || 'Gears').toLowerCase(), roof: this.theme.roofName || 'train roofs' };
+    return MISSION_TYPES[m.type].text(m.n, this.theme.zones, w);
+  }
   // how far along a mission is, 0..1, given the current run
   frac(m, run) {
     if (m.done) return 1;

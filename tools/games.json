@@ -2,16 +2,60 @@
   "arcadeTitle": "Grandpa's Arcade",
   "games": [
     {
-      "id": "able", "status": "live",
-      "kid": "Able", "title": "Able's Alley", "short": "Able's Alley", "subtitle": "The Great Escape",
-      "chase": "Professor Pickle is on your tail!", "currency": "Gears",
-      "theme": "../src/games/runaway/theme.js", "export": "RunawayTheme", "storageKey": "runaway.progress.v1",
-      "color": "#1f6fd6", "bg": "#7cc8ff", "card": "#e8392b",
+      "id": "able",
+      "status": "live",
+      "kid": "Able",
+      "title": "Able's Alley",
+      "short": "Able's Alley",
+      "subtitle": "The Great Escape",
+      "chase": "Professor Pickle is on your tail!",
+      "currency": "Gears",
+      "theme": "../src/games/runaway/theme.js",
+      "export": "RunawayTheme",
+      "storageKey": "runaway.progress.v1",
+      "color": "#1f6fd6",
+      "bg": "#7cc8ff",
+      "card": "#e8392b",
       "blurb": "Dodge trains and outrun Professor Pickle through five wild zones.",
-      "desc": "Able's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Able through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners."
+      "desc": "Able's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Able through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners.",
+      "icon": "gear"
     },
-    { "id": "greysen", "status": "soon", "kid": "Greysen", "title": "Greysen's Gauntlet", "card": "#3dbb5c", "blurb": "A dinosaur-park dash with a T-rex on your heels." },
-    { "id": "kami", "status": "soon", "kid": "Kami", "title": "Kami's Curtain Call", "card": "#e85aa8", "blurb": "A storybook stage adventure, from enchanted forest to Broadway lights." },
-    { "id": "finlee", "status": "soon", "kid": "Finlee", "title": "Indiana Finn", "card": "#c0703a", "blurb": "Trails, target shooting and fishing in one big outdoor adventure." }
+    {
+      "id": "greysen",
+      "status": "live",
+      "kid": "Greysen",
+      "title": "Greysen's Gauntlet",
+      "card": "#3dbb5c",
+      "blurb": "A dinosaur-park dash with a T-rex on your heels.",
+      "short": "Greysen's Gauntlet",
+      "subtitle": "Dino Park Dash",
+      "chase": "The T-rex is right behind you!",
+      "currency": "Eggs",
+      "theme": "../src/games/greysen/theme.js",
+      "export": "GreysenTheme",
+      "storageKey": "greysen.progress.v1",
+      "color": "#2e8f3e",
+      "bg": "#8ee0ff",
+      "desc": "Greysen's Gauntlet is a bright 3D cartoon dinosaur-park endless runner made for a five-year-old. Swipe between three tracks, jump logs, duck under branches, ride up ramps onto tour trams and collect spotted dino eggs while a goofy T-rex chases you through the Welcome Gate, Jungle Trail, Volcano Valley, Swamp Lagoon and Fossil Canyon.",
+      "icon": "egg"
+    },
+    {
+      "id": "kami",
+      "status": "soon",
+      "kid": "Kami",
+      "title": "Kami's Curtain Call",
+      "card": "#e85aa8",
+      "blurb": "A storybook stage adventure, from enchanted forest to Broadway lights.",
+      "icon": "note"
+    },
+    {
+      "id": "finlee",
+      "status": "soon",
+      "kid": "Finlee",
+      "title": "Indiana Finn",
+      "card": "#c0703a",
+      "blurb": "Trails, target shooting and fishing in one big outdoor adventure.",
+      "icon": "coin"
+    }
   ]
 }

@@ -16,8 +16,10 @@ const OUTFITS = {
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
 
-function buildKid(id = 'max') {
-  const o = OUTFITS[id] || OUTFITS.max;
+export function buildKid(id = 'max') {
+  // id is one of OUTFITS, or an outfit object from another game
+  const o = typeof id === 'object' ? id : (OUTFITS[id] || OUTFITS.max);
+  const skin = o.skin || C.skin;
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);          // everything that leans
   const hips = pivot(0, 0.86, 0); body.add(hips);
@@ -34,12 +36,20 @@ function buildKid(id = 'max') {
     hips.add(box(0.12, 0.42, 0.05, o.sleeve, 0, 0.38, -0.265));
     const star = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 5), toon(C.gold)); star.rotation.x = Math.PI / 2; star.position.set(-0.13, 0.48, -0.28); hips.add(star);
   }
+  if (o.tail) {         // dino-suit tail
+    for (let i = 0; i < 5; i++) hips.add(ball(0.16 - i * 0.025, o.tail, 0, 0.05 - i * 0.07, 0.3 + i * 0.13));
+  }
   if (o.scarf) hips.add(mesh(new THREE.TorusGeometry(0.17, 0.06, 6, 14), toon(o.scarf), 0, 0.66, 0)).children.at(-1).rotation.x = Math.PI / 2;
   // what we see from behind: a backpack
   if (o.pack === 'gear') {
     hips.add(box(0.46, 0.5, 0.2, C.pack, 0, 0.42, 0.3));
     const emblem = new THREE.Mesh(gearGeo, toon(0xff7a1a)); emblem.scale.setScalar(0.42); emblem.position.set(0, 0.44, 0.42); hips.add(emblem);
     hips.add(box(0.5, 0.12, 0.22, 0xd99a12, 0, 0.18, 0.3));
+  } else if (o.pack === 'bag') {                        // explorer backpack with a dino footprint
+    hips.add(box(0.44, 0.48, 0.2, o.packColor || 0x3dbb5c, 0, 0.42, 0.3));
+    hips.add(box(0.46, 0.1, 0.22, 0x2a2a2a, 0, 0.62, 0.3));
+    hips.add(ball(0.08, 0xffffff, 0, 0.38, 0.41));
+    [-0.07, 0, 0.07].forEach((x) => hips.add(ball(0.035, 0xffffff, x * 1.1, 0.48, 0.405)));
   } else if (o.pack === 'tools') {
     hips.add(box(0.5, 0.1, 0.18, 0x7a4a24, 0, 0.06, 0.24));                 // tool belt
     const wrench = new THREE.Group(); wrench.add(box(0.07, 0.7, 0.05, C.steel, 0, 0, 0)); wrench.add(box(0.2, 0.12, 0.05, C.steel, 0, 0.36, 0));
@@ -49,8 +59,8 @@ function buildKid(id = 'max') {
   // head
   const head = pivot(0, 0.86, 0); hips.add(head);
   let hairSwing = null;
-  head.add(ball(0.34, C.skin, 0, 0.2, 0));
-  head.add(ball(0.07, C.skin, -0.34, 0.18, 0)); head.add(ball(0.07, C.skin, 0.34, 0.18, 0)); // ears
+  head.add(ball(0.34, skin, 0, 0.2, 0));
+  head.add(ball(0.07, skin, -0.34, 0.18, 0)); head.add(ball(0.07, skin, 0.34, 0.18, 0)); // ears
   const hairBack = ball(0.33, o.hair, 0, 0.2, 0.06); hairBack.scale.set(0.34, 0.3, 0.32); head.add(hairBack);
   if (o.ponytail) {
     head.add(ball(0.14, o.hair, 0, 0.3, 0.36));
@@ -89,6 +99,11 @@ function buildKid(id = 'max') {
       });
       bow.add(ball(0.065, 0xd81b78, 0, 0.01, 0.03));
     }
+  } else if (o.hat === 'dinohood') {                      // dinosaur-suit hood with spikes and big eyes
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 12, 0, Math.PI * 2, 0, Math.PI / 1.7), toon(o.hatColor));
+    hood.position.y = 0.2; hood.rotation.x = 0.75; head.add(hood);
+    for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon(0xffc21a)); const a = 0.2 + i * 0.4; sp.position.set(0, 0.2 + Math.cos(a) * 0.4, Math.sin(a) * 0.4); sp.rotation.x = a; head.add(sp); }
+    [-0.13, 0.13].forEach((x) => { head.add(ball(0.07, 0xffffff, x, 0.55, -0.12)); head.add(ball(0.035, 0x22140c, x, 0.56, -0.18)); });
   } else if (o.hat === 'cowboy') {
     head.add(cylinder(0.62, 0.05, o.hatColor, 0, 0.42, 0));
     head.add(cylinder(0.3, 0.32, o.hatColor, 0, 0.6, 0));
@@ -100,11 +115,14 @@ function buildKid(id = 'max') {
     [-0.12, 0.12].forEach((x) => head.add(ball(0.075, 0x58d6ff, x, 0.4, -0.29)));
   }
   // face (seen on the menu screen)
+  const eb = o.bigEyes ? 1.25 : 1;   // big eyes option
   [-0.12, 0.12].forEach((x) => {
-    const w = ball(0.085, 0xffffff, x, 0.27, -0.28); w.scale.set(0.075, 0.095, 0.06); head.add(w);
-    head.add(ball(0.048, 0x22140c, x * 1.05, 0.26, -0.33));
+    const w = ball(0.085, 0xffffff, x, 0.27, -0.28); w.scale.set(0.075 * eb, 0.095 * eb, 0.06); head.add(w);
+    if (o.eyes) { const iris = ball(0.05, o.eyes, x * 1.05, 0.26, -0.322); iris.scale.set(0.05 * eb, 0.055 * eb, 0.03); head.add(iris); }
+    head.add(ball(o.eyes ? 0.03 * eb : 0.048, 0x22140c, x * 1.05, 0.26, -0.338));
     head.add(ball(0.016, 0xffffff, x * 1.05 + 0.015, 0.28, -0.37));
   });
+  if (o.dimples) [-0.1, 0.1].forEach((x) => head.add(ball(0.018, 0xd9825a, x, 0.08, -0.31)));
   const smile = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12, Math.PI), toon(0x7a2a1a));
   smile.rotation.z = Math.PI; smile.position.set(0, 0.1, -0.3); smile.userData.noOutline = true; head.add(smile);
   head.add(ball(0.04, 0xffa070, 0, 0.17, -0.34)); // nose
@@ -132,16 +150,16 @@ function buildKid(id = 'max') {
   // arms
   const arms = [-1, 1].map((s) => {
     const sh = pivot(s * 0.38, 0.56, 0); hips.add(sh);
-    sh.add(mesh(G.cap(0.1, 0.32), toon(o.shortSleeves ? C.skin : o.sleeve), 0, -0.22, 0));
+    sh.add(mesh(G.cap(0.1, 0.32), toon(o.shortSleeves ? skin : o.sleeve), 0, -0.22, 0));
     if (o.shortSleeves) sh.add(mesh(G.cap(0.115, 0.08), toon(o.sleeve), 0, -0.05, 0));
-    sh.add(ball(0.1, C.skin, 0, -0.5, 0));
+    sh.add(ball(0.1, skin, 0, -0.5, 0));
     return sh;
   });
   // legs
   const legs = [-1, 1].map((s) => {
     const hp = pivot(s * 0.15, 0, 0); hips.add(hp);
     if (o.shorts) {     // bare legs below frayed cut-off shorts
-      hp.add(mesh(G.cap(0.105, 0.42), toon(C.skin), 0, -0.36, 0));
+      hp.add(mesh(G.cap(0.105, 0.42), toon(skin), 0, -0.36, 0));
       hp.add(cylinder(0.14, 0.22, o.pants, 0, -0.1, 0));
       hp.add(cylinder(0.145, 0.04, 0xa8c8f0, 0, -0.22, 0));
       hp.add(box(0.2, 0.06, 0.2, 0xffffff, 0, -0.62, -0.02));                 // socks peeking out
@@ -154,6 +172,7 @@ function buildKid(id = 'max') {
   outline(root, 0.045);
   shadows(root, true, false);
   if (o.scale) root.scale.setScalar(o.scale);
+  if (o.build) root.scale.set(...o.build);   // e.g. [0.92, 1.12, 0.92] for tall and slender
 
   let phase = 0;
   function animate(state, dt, speed) {
@@ -218,7 +237,7 @@ function buildKid(id = 'max') {
   return { group: root, animate, shoes: legs };
 }
 
-function buildBolt() {
+export function buildBolt() {
   const root = new THREE.Group();
   const bob = new THREE.Group(); root.add(bob);
   const body = ball(0.3, 0xf4f7fb, 0, 0, 0); body.scale.set(0.34, 0.3, 0.3); bob.add(body);
@@ -243,7 +262,7 @@ function buildBolt() {
 }
 
 // Professor Pickle – the chaser. Lab coat, pickle-green vest, wild white hair.
-function buildPickle() {
+export function buildPickle() {
   const root = new THREE.Group();
   const hips = pivot(0, 0.95, 0); root.add(hips);
   hips.add(mesh(G.cap(0.33, 0.5), toon(0xffffff), 0, 0.42, 0));
@@ -284,7 +303,7 @@ function buildPickle() {
 // =====================================================================
 
 let plankMats = null;
-function buildBarrier() {
+export function buildBarrier() {
   const g = new THREE.Group();
   [-0.95, 0.95].forEach((x) => g.add(box(0.16, 1.0, 0.16, C.woodDark, x, 0.5, -0.2)));
   if (!plankMats) {
@@ -301,7 +320,7 @@ function buildBarrier() {
 }
 
 let beamMats = null;
-function buildBeam() {
+export function buildBeam() {
   const g = new THREE.Group();
   [-1.12, 1.12].forEach((x) => g.add(box(0.2, 3.0, 0.2, C.woodDark, x, 1.5, -0.2)));
   g.add(box(2.5, 0.22, 0.26, C.wood, 0, 2.92, -0.2));
@@ -314,7 +333,7 @@ function buildBeam() {
   return shadows(g);
 }
 
-function buildCart() {
+export function buildCart() {
   const g = new THREE.Group();
   const tub = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.8, 1.0, 4, 1), toon(0xc0562a));
   tub.rotation.y = Math.PI / 4; tub.scale.set(1.0, 1, 1.5); tub.position.set(0, 0.85, -1.1); g.add(tub);
@@ -326,7 +345,7 @@ function buildCart() {
   return shadows(g);
 }
 
-function buildTrain(length, color, isEngine) {
+export function buildTrain(length, color, isEngine, labels = {}) {
   const g = new THREE.Group();
   const H = 3.0;
   // body
@@ -355,13 +374,13 @@ function buildTrain(length, color, isEngine) {
     catcher.rotation.set(-Math.PI / 2, Math.PI / 4, 0); catcher.scale.set(1, 1, 0.5); catcher.position.set(0, 0.5, 3.4); g.add(catcher);
     g.userData.frontExtra = 3.9; // engine sticks out in front of the car body
   }
-  const label = signPlane(isEngine ? 'RUNAWAY EXPRESS' : 'GEARTOWN LINE', Math.min(5, length * 0.5), 0.5, '#2b2b33', '#ffd23a');
+  const label = signPlane(isEngine ? (labels.engine || 'RUNAWAY EXPRESS') : (labels.car || 'GEARTOWN LINE'), Math.min(5, length * 0.5), 0.5, labels.bg || '#2b2b33', labels.fg || '#ffd23a');
   label.rotation.y = Math.PI / 2; label.position.set(1.19, 2.2, -length / 2); g.add(label);
   const label2 = label.clone(); label2.rotation.y = -Math.PI / 2; label2.position.x = -1.19; g.add(label2);
   return shadows(g);
 }
 
-function buildRamp(length, height) {
+export function buildRamp(length, height) {
   const s = new THREE.Shape();
   s.moveTo(0, 0); s.lineTo(length, 0); s.lineTo(length, height); s.lineTo(0, 0.05);
   const geo = new THREE.ExtrudeGeometry(s, { depth: 2.2, bevelEnabled: false });
@@ -382,7 +401,7 @@ function buildRamp(length, height) {
 // =====================================================================
 function buildGear() { const m = new THREE.Mesh(gearGeo, gearMat); m.scale.setScalar(1.15); return m; }
 
-const POWERUP_INFO = {
+export const POWERUP_INFO = {
   magnet: { label: 'Gear Magnet', color: '#e8392b', dur: 10, step: 3 },
   boots: { label: 'Spring Boots', color: '#3dbb5c', dur: 10, step: 3 },
   x2: { label: 'Double Score', color: '#ffb81c', dur: 12, step: 3 },
@@ -417,7 +436,7 @@ export function powerupIcon(type, size = 128) {
   iconCache.set(key, tex);
   return tex;
 }
-function buildPowerup(type) {
+export function buildPowerup(type) {
   const g = new THREE.Group();
   const bubble = new THREE.Mesh(G.sphere, new THREE.MeshBasicMaterial({ color: POWERUP_INFO[type].color, transparent: true, opacity: 0.35 }));
   bubble.scale.setScalar(0.62); g.add(bubble);
@@ -444,6 +463,7 @@ export const RunawayTheme = {
   characters: CHARACTERS,
   zones: ZONES,
   zoneLength: 1000,
+  tunnelLength: 30,
   buildTunnel,
   buildPlayer: (id) => buildKid(id),
   buildCompanion: buildBolt,

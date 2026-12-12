@@ -26,6 +26,13 @@ def importmap():
     return '<script type="importmap">\n' + json.dumps({'imports': imports}, indent=1) + '\n</script>'
 
 
+ICONS = {
+    'gear': '<svg viewBox="0 0 24 24" class="gicon"><path d="M12 1.5l1.6 2.8 3.1-.9.4 3.2 3 1.2-1.4 2.9 1.9 2.6-2.8 1.6.3 3.2-3.2.1-1.1 3-2.9-1.3-2.6 1.9-1.6-2.8-3.2.3-.1-3.2-3-1.1 1.3-2.9L1.6 9.4l2.8-1.6-.3-3.2 3.2-.1 1.1-3 2.9 1.3z" fill="#ffc21a" stroke="#7a4a00" stroke-width="1.2"/><circle cx="12" cy="12" r="3.2" fill="#7a4a00"/></svg>',
+    'egg': '<svg viewBox="0 0 24 24" class="gicon bob"><ellipse cx="12" cy="13" rx="7.5" ry="9.5" fill="#fff1cc" stroke="#5a3418" stroke-width="1.4"/><circle cx="9" cy="10" r="1.8" fill="#4fb35a"/><circle cx="15" cy="14" r="2.2" fill="#4fb35a"/><circle cx="10.5" cy="17" r="1.4" fill="#4fb35a"/></svg>',
+    'note': '<svg viewBox="0 0 24 24" class="gicon bob"><path d="M9 18.5a3 3 0 1 1-2-2.8V4l11-2v13.5a3 3 0 1 1-2-2.8V6.5L9 8z" fill="#ffd23a" stroke="#7a4a00" stroke-width="1.2"/></svg>',
+    'coin': '<svg viewBox="0 0 24 24" class="gicon"><circle cx="12" cy="12" r="9.5" fill="#ffc21a" stroke="#7a4a00" stroke-width="1.4"/><circle cx="12" cy="12" r="6" fill="none" stroke="#7a4a00" stroke-width="1.2"/></svg>',
+}
+
 SW = """// Lets the game work offline once it has been opened. Pages are fetched fresh
 // when online; everything else (versioned scripts, art, fonts) comes from the cache.
 const CACHE = 'arcade-%(id)s-v%(v)s';
@@ -61,6 +68,7 @@ for g in cfg['games']:
             .replace('{{CHASE}}', esc(g['chase']))
             .replace('{{CURRENCY}}', esc(g['currency']))
             .replace('{{THEME_COLOR}}', g['color'])
+            .replace('{{CURRENCY_ICON}}', ICONS[g.get('icon', 'gear')])
             .replace('{{V}}', str(V)))
     (d / 'index.html').write_text(page)
     (d / 'game.js').write_text(

@@ -97,17 +97,17 @@ function westPiece(rng, side) {
 // =====================================================================
 // shared helpers for zones
 // =====================================================================
-const glow = (color, intensity = 1.2) => toon(color, { emissive: color, emissiveIntensity: intensity });
-const basic = (color) => new THREE.MeshBasicMaterial({ color });
+export const glow = (color, intensity = 1.2) => toon(color, { emissive: color, emissiveIntensity: intensity });
+export const basic = (color) => new THREE.MeshBasicMaterial({ color });
 
-function skyTex(top, mid, bottom) {
+export function skyTex(top, mid, bottom) {
   return canvasTexture(4, 256, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, bottom);
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
 }
-function trackTex(base, specks, tie, tieHi) {
+export function trackTex(base, specks, tie, tieHi) {
   const t = canvasTexture(128, 256, (c, w, h) => {
     c.fillStyle = base; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) { c.fillStyle = specks[i % specks.length]; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
@@ -116,18 +116,18 @@ function trackTex(base, specks, tie, tieHi) {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-function groundTex(draw) {
+export function groundTex(draw) {
   const t = canvasTexture(256, 256, draw);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-function speckle(base, specks, n = 900, size = 4) {
+export function speckle(base, specks, n = 900, size = 4) {
   return (c, w, h) => {
     c.fillStyle = base; c.fillRect(0, 0, w, h);
     for (let i = 0; i < n; i++) { c.fillStyle = specks[i % specks.length]; c.fillRect(Math.random() * w, Math.random() * h, size, size * 0.8); }
   };
 }
-function clouds(group, rand, color = 0xffffff, count = 10) {
+export function clouds(group, rand, color = 0xffffff, count = 10) {
   const mat = new THREE.MeshBasicMaterial({ color, fog: false });
   for (let i = 0; i < count; i++) {
     const g = new THREE.Group();
@@ -136,7 +136,7 @@ function clouds(group, rand, color = 0xffffff, count = 10) {
     group.add(g);
   }
 }
-const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+export const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
 
 // =====================================================================
 // ZONE 1 – OLD WEST MINING TOWN
@@ -162,7 +162,7 @@ function westBackdrop() {
 // ZONE 2 – CRYSTAL MINES (underground)
 // =====================================================================
 const CRYSTAL = [0x4ff3ff, 0xff5ad9, 0xa66bff, 0x6bff9e];
-const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+export const rockGeo = new THREE.DodecahedronGeometry(1, 0);
 const crystalGeo = new THREE.OctahedronGeometry(1, 0);
 rockGeo.userData.keep = crystalGeo.userData.keep = true;
 
@@ -354,7 +354,7 @@ function factoryBackdrop() {
 // =====================================================================
 // ZONE 4 – DINOSAUR PARK
 // =====================================================================
-function palm(rng) {
+export function palm(rng) {
   const g = new THREE.Group();
   const n = 6 + Math.floor(rng() * 3);
   let x = 0, y = 0;
@@ -372,7 +372,7 @@ function palm(rng) {
   for (let i = 0; i < 3; i++) g.add(ball(0.2, 0x6b4a2a, x + Math.cos(i * 2) * 0.3, y - 0.2, -1 + Math.sin(i * 2) * 0.3));
   return { group: shadows(g), length: 2.5 };
 }
-function ferns(rng) {
+export function ferns(rng) {
   const g = new THREE.Group();
   for (let i = 0; i < 5; i++) {
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.6 + rng() * 0.5, 1.2 + rng(), 5), toon(pick(rng, [0x3fae4a, 0x2e8f3e, 0x6bcf5a])));
@@ -384,7 +384,7 @@ function ferns(rng) {
   }
   return { group: shadows(g), length: 3 };
 }
-function dinoStatue(rng) {
+export function dinoStatue(rng) {
   const g = new THREE.Group();
   const col = pick(rng, [0x5fc46a, 0xf29b3a, 0x6aa8f2, 0xd96ab8]);
   const body = ball(1, col, -2, 3, -3); body.scale.set(1.8, 1.6, 3.2); g.add(body);
@@ -400,7 +400,7 @@ function dinoStatue(rng) {
   for (let i = 0; i < 5; i++) g.add(ball(0.3, 0xffffff, -2 + (rng() - 0.5), 4.4, -1.6 - i * 0.7)).children.at(-1).material = toon(0xffe27a);
   return { group: shadows(g), length: 9 };
 }
-function parkFence(rng) {
+export function parkFence(rng) {
   const g = new THREE.Group();
   const len = 6;
   for (let z = 0; z < len; z += 1.5) g.add(box(0.2, 1.6, 0.2, C.woodDark, 0, 0.8, -z));
@@ -410,7 +410,7 @@ function parkFence(rng) {
   g.add(box(0.14, 2.6, 0.14, C.woodDark, 0, 1.3, -len / 2 + 1.4)); g.add(box(0.14, 2.6, 0.14, C.woodDark, 0, 1.3, -len / 2 - 1.4));
   return { group: shadows(g), length: len, faceTrack: true };
 }
-function tikiTorch() {
+export function tikiTorch() {
   const g = new THREE.Group();
   g.add(box(0.18, 3.6, 0.18, 0xc9a36a, 0, 1.8, 0));
   g.add(cylinder(0.25, 0.5, 0x8a5a2e, 0, 3.7, 0));
@@ -425,7 +425,7 @@ function dinoPiece(rng, side) {
   if (r < 0.78) return dinoStatue(rng);
   return parkFence(rng);
 }
-function dinoBackdrop() {
+export function dinoBackdrop() {
   const grp = new THREE.Group();
   const rand = mulberry(31);
   const v = new THREE.Mesh(new THREE.CylinderGeometry(8, 40, 50, 12), toon(0x7a5a4a)); v.position.set(-60, 24, -230); grp.add(v);

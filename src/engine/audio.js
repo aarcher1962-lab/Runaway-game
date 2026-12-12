@@ -1,5 +1,12 @@
 // Tiny synthesized sound effects + a looping chiptune-style beat.
 // No audio files needed; everything is generated with Web Audio.
+const DEFAULT_SONG = {
+  bpm: 150,
+  bass: [55, 0, 55, 0, 65.4, 0, 55, 0, 49, 0, 49, 0, 73.4, 0, 65.4, 0],
+  lead: [440, 0, 523, 587, 0, 659, 0, 587, 523, 0, 440, 0, 392, 440, 0, 0,
+         440, 0, 523, 587, 0, 784, 0, 659, 587, 0, 523, 0, 587, 659, 0, 0],
+};
+
 export class Audio {
   constructor() {
     this.ctx = null;
@@ -77,22 +84,25 @@ export class Audio {
   startMusic() { this.musicOn = true; if (this.ctx) this.nextTime = this.ctx.currentTime + 0.05; this.step = 0; }
   stopMusic() { this.musicOn = false; }
 
-  // 16th-note sequencer, 150 BPM
+  // A game can bring its own tune: { bpm, bass: [16 notes], lead: [any length], leadWave, leadEvery }
+  setSong(song) { this.song = song; }
+
+  // 16th-note sequencer
   schedule() {
     if (!this.ctx || !this.musicOn) return;
-    const spb = 60 / 150 / 4;
-    const bass = [55, 0, 55, 0, 65.4, 0, 55, 0, 49, 0, 49, 0, 73.4, 0, 65.4, 0];
-    const lead = [440, 0, 523, 587, 0, 659, 0, 587, 523, 0, 440, 0, 392, 440, 0, 0,
-                  440, 0, 523, 587, 0, 784, 0, 659, 587, 0, 523, 0, 587, 659, 0, 0];
+    const song = this.song || DEFAULT_SONG;
+    const spb = 60 / song.bpm / 4;
+    const { bass, lead } = song;
     while (this.nextTime < this.ctx.currentTime + 0.15) {
       const s = this.step, t = this.nextTime, m = this.musicGain;
-      const b = bass[s % 16];
-      if (b) this.tone(b * 2, spb * 1.8, 'triangle', 0.35, null, t, m);
+      const b = bass[s % bass.length];
+      if (b) this.tone(b * 2, spb * 1.8, song.bassWave || 'triangle', 0.35, null, t, m);
       if (s % 4 === 0) this.tone(120, 0.12, 'sine', 0.5, 40, t, m);            // kick
       if (s % 8 === 4) this.hiss(0.12, 0.25, t, 1800, m);                        // snare
       if (s % 2 === 1) this.hiss(0.03, 0.08, t, 8000, m);                        // hat
-      const l = lead[s % 32];
-      if (l && (Math.floor(s / 32) % 2 === 1)) this.tone(l, spb * 1.5, 'square', 0.07, null, t, m);
+      const l = lead[s % lead.length];
+      const every = song.leadEvery ?? 2;   // play the melody every Nth pass (1 = always)
+      if (l && (Math.floor(s / lead.length) % every === every - 1)) this.tone(l, spb * (song.leadLen || 1.5), song.leadWave || 'square', song.leadVol || 0.07, null, t, m);
       this.step++;
       this.nextTime += spb;
     }
