@@ -10,7 +10,7 @@ import { ZONES, buildTunnel } from './zones.js';
 // One body plan, three outfits: Able, Rosie and Sheriff Able.
 const RED_HAIR = 0xe0561c;
 const OUTFITS = {
-  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'cap', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
+  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'none', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
   rosie: { torso: 0x2bb3c0, sleeve: 0xffc21a, front: 0x2bb3c0, pants: 0x2bb3c0, shoe: 0x7a4a24, hair: 0x4a2a14, hat: 'bandana', hatColor: 0xe8392b, pack: 'tools', ponytail: true, overalls: true },
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
@@ -59,6 +59,11 @@ function buildKid(id = 'max') {
     dome.position.y = 0.27; head.add(dome);
     head.add(box(0.42, 0.05, 0.3, o.hatColor, 0, 0.28, 0.42));
     head.add(box(0.36, 0.04, 0.02, 0xffffff, 0, 0.36, 0.33));
+  } else if (o.hat === 'none') {                          // no hat: a full mop of messy hair
+    const mop = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), toon(o.hair));
+    mop.position.y = 0.23; head.add(mop);
+    [[0, 0.6, 0.02], [-0.14, 0.57, 0.08], [0.15, 0.57, 0.06], [-0.05, 0.55, 0.22], [0.1, 0.52, -0.16], [-0.2, 0.5, -0.1], [0.24, 0.48, 0.14]]
+      .forEach(([x, y, z]) => { const t = ball(0.12, o.hair, x, y, z); t.scale.set(0.13, 0.1, 0.12); head.add(t); });
   } else if (o.hat === 'cowboy') {
     head.add(cylinder(0.62, 0.05, o.hatColor, 0, 0.42, 0));
     head.add(cylinder(0.3, 0.32, o.hatColor, 0, 0.6, 0));
