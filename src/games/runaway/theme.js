@@ -12,7 +12,7 @@ const RED_HAIR = 0xe0561c;
 const OUTFITS = {
   max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'none', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
   // Kami the Mechanic: petite, long wavy blond hair, cut-off bib overalls, white sneakers
-  rosie: { torso: 0x4a86d8, sleeve: 0xff8fb8, front: 0x4a86d8, pants: 0x4a86d8, shoe: 0xffffff, hair: 0xf5cf5a, hat: 'long', hatColor: 0xffe08a, pack: 'tools', overalls: true, shorts: true, shortSleeves: true, lashes: true, scale: 0.9 },
+  rosie: { torso: 0x4a86d8, sleeve: 0xff8fb8, front: 0x4a86d8, pants: 0x4a86d8, shoe: 0xffffff, hair: 0xf5cf5a, hat: 'long', hatColor: 0xffe08a, pack: 'tools', overalls: true, shorts: true, shortSleeves: true, lashes: true, scale: 0.9, bow: 0xff3d9a, skip: true },
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
 
@@ -48,6 +48,7 @@ function buildKid(id = 'max') {
 
   // head
   const head = pivot(0, 0.86, 0); hips.add(head);
+  let hairSwing = null;
   head.add(ball(0.34, C.skin, 0, 0.2, 0));
   head.add(ball(0.07, C.skin, -0.34, 0.18, 0)); head.add(ball(0.07, C.skin, 0.34, 0.18, 0)); // ears
   const hairBack = ball(0.33, o.hair, 0, 0.2, 0.06); hairBack.scale.set(0.34, 0.3, 0.32); head.add(hairBack);
@@ -69,13 +70,25 @@ function buildKid(id = 'max') {
   } else if (o.hat === 'long') {                          // long wavy hair, no hat
     const top = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), toon(o.hair));
     top.position.y = 0.23; top.rotation.x = 0.55; head.add(top);
+    // the long hair hangs from a pivot at the back of the head so it can bounce and swing
+    hairSwing = pivot(0, 0.32, 0.18); head.add(hairSwing);
+    const hp0 = hairSwing.position;
+    const addHair = (r, col, x, y, z) => hairSwing.add(ball(r, col, x - hp0.x, y - hp0.y, z - hp0.z));
     // waves cascading down the back, in alternating shades
     for (let row = 0; row < 7; row++) {
       const y = 0.22 - row * 0.15, wob = row % 2 ? 0.05 : -0.05, r = 0.17 - row * 0.008;
-      [-0.17, 0, 0.17].forEach((x, i) => head.add(ball(r, (row + i) % 2 ? o.hair : o.hatColor, x + wob, y, 0.24 + row * 0.015)));
+      [-0.17, 0, 0.17].forEach((x, i) => addHair(r, (row + i) % 2 ? o.hair : o.hatColor, x + wob, y, 0.24 + row * 0.015));
     }
     // locks falling past the ears to the shoulders
-    [-1, 1].forEach((sx) => { for (let i = 0; i < 5; i++) head.add(ball(0.1, i % 2 ? o.hair : o.hatColor, sx * (0.31 + (i % 2) * 0.03), 0.22 - i * 0.13, 0.08 + i * 0.02)); });
+    [-1, 1].forEach((sx) => { for (let i = 0; i < 5; i++) addHair(0.1, i % 2 ? o.hair : o.hatColor, sx * (0.31 + (i % 2) * 0.03), 0.22 - i * 0.13, 0.08 + i * 0.02); });
+    if (o.bow) {          // big pink bow on the back of her head – easy to spot from behind
+      const bow = pivot(0, 0.47, 0.27); head.add(bow);
+      [-1, 1].forEach((sx) => {
+        const loop = ball(0.14, o.bow, sx * 0.13, 0.02, 0); loop.scale.set(0.15, 0.1, 0.07); loop.rotation.z = sx * 0.35; bow.add(loop);
+        const tail = box(0.07, 0.18, 0.03, o.bow, sx * 0.06, -0.12, 0.02); tail.rotation.z = sx * 0.3; bow.add(tail);
+      });
+      bow.add(ball(0.065, 0xd81b78, 0, 0.01, 0.03));
+    }
   } else if (o.hat === 'cowboy') {
     head.add(cylinder(0.62, 0.05, o.hatColor, 0, 0.42, 0));
     head.add(cylinder(0.3, 0.32, o.hatColor, 0, 0.6, 0));
@@ -155,6 +168,15 @@ function buildKid(id = 'max') {
       arms[0].rotation.z = -0.15; arms[1].rotation.z = 0.15;
       hips.position.y = 0.86 + Math.abs(Math.cos(phase)) * 0.09;
       body.rotation.x = -0.12;
+      if (o.skip) {       // a happy skip: knees up high, a little hop on every step
+        const k = (v) => (v > 0 ? v * 1.5 : v * 0.5);
+        legs[0].rotation.x = k(s); legs[1].rotation.x = k(-s);
+        arms[0].rotation.x = -s * 1.2; arms[1].rotation.x = s * 1.2;
+        arms[0].rotation.z = -0.4; arms[1].rotation.z = 0.4;
+        hips.position.y = 0.86 + Math.pow(Math.abs(Math.sin(phase)), 0.6) * 0.22;
+        body.rotation.x = -0.05;
+        body.rotation.z = Math.sin(phase) * 0.08;
+      }
     } else if (state === 'jump') {
       legs[0].rotation.x = -1.1; legs[1].rotation.x = 0.5;
       arms[0].rotation.x = -2.6; arms[1].rotation.x = -2.2;
@@ -181,6 +203,16 @@ function buildKid(id = 'max') {
       arms[0].rotation.z = -0.2; arms[1].rotation.z = 0.2;
       hips.position.y = 0.86 + b * 0.02;
       head.rotation.y = Math.sin(t * 0.7) * 0.25;
+    }
+    if (hairSwing) {      // bouncy hair: flows back and swings side to side with each step
+      let rx = -Math.sin(t * 2) * 0.04, rz = Math.sin(t * 1.3) * 0.04;
+      if (state === 'run') { rx = -0.22 - Math.abs(Math.sin(phase)) * 0.22; rz = Math.sin(phase) * 0.16; }
+      else if (state === 'jump') rx = -0.6;
+      else if (state === 'slide') rx = -0.9;
+      else if (state === 'stumble') rz = Math.sin(phase * 2) * 0.3;
+      const k = Math.min(1, dt * 14);
+      hairSwing.rotation.x += (rx - hairSwing.rotation.x) * k;
+      hairSwing.rotation.z += (rz - hairSwing.rotation.z) * k;
     }
   }
   return { group: root, animate, shoes: legs };
