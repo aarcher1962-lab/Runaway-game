@@ -61,7 +61,7 @@ function buildKid(id = 'max') {
     head.add(box(0.36, 0.04, 0.02, 0xffffff, 0, 0.36, 0.33));
   } else if (o.hat === 'none') {                          // no hat: a full mop of messy hair
     const mop = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), toon(o.hair));
-    mop.position.y = 0.23; head.add(mop);
+    mop.position.y = 0.23; mop.rotation.x = 0.6; head.add(mop);   // tipped back so the forehead shows
     [[0, 0.6, 0.02], [-0.14, 0.57, 0.08], [0.15, 0.57, 0.06], [-0.05, 0.55, 0.22], [0.1, 0.52, -0.16], [-0.2, 0.5, -0.1], [0.24, 0.48, 0.14]]
       .forEach(([x, y, z]) => { const t = ball(0.12, o.hair, x, y, z); t.scale.set(0.13, 0.1, 0.12); head.add(t); });
   } else if (o.hat === 'cowboy') {
@@ -94,7 +94,7 @@ function buildKid(id = 'max') {
   }
   if (o.tufts) {      // red hair sticking out from under the hat: sideburns, fringe and back
     [[-0.31, 0.27, -0.02], [0.31, 0.27, -0.02], [-0.29, 0.3, 0.12], [0.29, 0.3, 0.12]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
-    [[-0.12, 0.36, -0.29], [0.02, 0.37, -0.31], [0.15, 0.35, -0.28]].forEach(([x, y, z]) => { const t = ball(0.1, o.hair, x, y, z); t.scale.set(0.11, 0.07, 0.08); head.add(t); });
+    [[-0.13, 0.47, -0.25], [0.02, 0.49, -0.26], [0.16, 0.46, -0.24]].forEach(([x, y, z]) => { const t = ball(0.1, o.hair, x, y, z); t.scale.set(0.11, 0.07, 0.08); head.add(t); });
     [[-0.16, 0.12, 0.27], [0, 0.1, 0.3], [0.16, 0.12, 0.27], [-0.08, 0.02, 0.27], [0.08, 0.02, 0.27]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
   }
 
