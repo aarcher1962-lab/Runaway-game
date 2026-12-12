@@ -93,7 +93,7 @@ function buildKid(id = 'max') {
     });
   }
   if (o.tufts) {      // red hair sticking out from under the hat: sideburns, fringe and back
-    [[-0.31, 0.27, -0.02], [0.31, 0.27, -0.02], [-0.29, 0.3, 0.12], [0.29, 0.3, 0.12]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
+    [[-0.29, 0.38, 0.1], [0.29, 0.38, 0.1], [-0.27, 0.3, 0.2], [0.27, 0.3, 0.2]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
     [[-0.13, 0.47, -0.25], [0.02, 0.49, -0.26], [0.16, 0.46, -0.24]].forEach(([x, y, z]) => { const t = ball(0.1, o.hair, x, y, z); t.scale.set(0.11, 0.07, 0.08); head.add(t); });
     [[-0.16, 0.12, 0.27], [0, 0.1, 0.3], [0.16, 0.12, 0.27], [-0.08, 0.02, 0.27], [0.08, 0.02, 0.27]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
   }
