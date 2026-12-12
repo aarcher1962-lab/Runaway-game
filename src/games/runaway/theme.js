@@ -1,4 +1,4 @@
-// RUNAWAY! – The Great Escape
+// ABLE'S ALLEY – The Great Escape
 // Theme pack: characters, obstacles, collectibles and power-ups. The five zones live in zones.js.
 // Everything visual is built from simple shapes so it stays light on phones.
 import { THREE, toon, outline, shadows, canvasTexture, mesh, FONT, C, G, box, ball, cylinder, pivot, gearGeo, gearMat, signTex, signPlane } from './parts.js';
@@ -7,11 +7,12 @@ import { ZONES, buildTunnel } from './zones.js';
 // =====================================================================
 // CHARACTERS
 // =====================================================================
-// One body plan, three outfits: Max, Rosie and Sheriff Max.
+// One body plan, three outfits: Able, Rosie and Sheriff Able.
+const RED_HAIR = 0xe0561c;
 const OUTFITS = {
-  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: C.hair, hat: 'cap', hatColor: C.cap, pack: 'gear' },
-  rosie: { torso: 0x2bb3c0, sleeve: 0xffc21a, front: 0x2bb3c0, pants: 0x2bb3c0, shoe: 0x7a4a24, hair: 0xc4561e, hat: 'bandana', hatColor: 0xe8392b, pack: 'tools', ponytail: true, overalls: true },
-  sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: C.hair, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
+  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'cap', hatColor: C.cap, pack: 'gear', freckles: true, tufts: true },
+  rosie: { torso: 0x2bb3c0, sleeve: 0xffc21a, front: 0x2bb3c0, pants: 0x2bb3c0, shoe: 0x7a4a24, hair: 0x4a2a14, hat: 'bandana', hatColor: 0xe8392b, pack: 'tools', ponytail: true, overalls: true },
+  sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
 
 function buildKid(id = 'max') {
@@ -77,7 +78,20 @@ function buildKid(id = 'max') {
   const smile = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12, Math.PI), toon(0x7a2a1a));
   smile.rotation.z = Math.PI; smile.position.set(0, 0.1, -0.3); smile.userData.noOutline = true; head.add(smile);
   head.add(ball(0.04, 0xffa070, 0, 0.17, -0.34)); // nose
-  if (o.ponytail) [-0.2, 0.2].forEach((x) => head.add(ball(0.03, 0xe87a5a, x, 0.14, -0.29))); // freckles
+  if (o.freckles) {   // a sprinkle of freckles across both cheeks and the nose
+    const fm = 0xc0602e;
+    [[-0.17, 0.15], [-0.21, 0.12], [-0.14, 0.11], [-0.19, 0.18], [-0.24, 0.16], [-0.06, 0.2], [0.06, 0.2]].forEach(([x, y]) => {
+      for (const sx of x < -0.1 ? [1, -1] : [1]) {
+        const px = x * sx, z = -Math.sqrt(Math.max(0, 0.34 * 0.34 - px * px - (y - 0.2) * (y - 0.2))) - 0.004;
+        head.add(ball(0.016, fm, px, y, z));
+      }
+    });
+  }
+  if (o.tufts) {      // red hair sticking out from under the hat: sideburns, fringe and back
+    [[-0.31, 0.27, -0.02], [0.31, 0.27, -0.02], [-0.29, 0.3, 0.12], [0.29, 0.3, 0.12]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
+    [[-0.12, 0.36, -0.29], [0.02, 0.37, -0.31], [0.15, 0.35, -0.28]].forEach(([x, y, z]) => { const t = ball(0.1, o.hair, x, y, z); t.scale.set(0.11, 0.07, 0.08); head.add(t); });
+    [[-0.16, 0.12, 0.27], [0, 0.1, 0.3], [0.16, 0.12, 0.27], [-0.08, 0.02, 0.27], [0.08, 0.02, 0.27]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
+  }
 
   // arms
   const arms = [-1, 1].map((s) => {
@@ -353,14 +367,14 @@ function buildPowerup(type) {
 
 // =====================================================================
 export const CHARACTERS = [
-  { id: 'max', name: 'Max', blurb: 'The mischievous inventor', cost: 0 },
+  { id: 'max', name: 'Able', blurb: 'The mischievous inventor', cost: 0 },
   { id: 'rosie', name: 'Rosie', blurb: 'Fearless mechanic', cost: 1200 },
-  { id: 'sheriff', name: 'Sheriff Max', blurb: 'Max in his Old West best', cost: 2500 },
+  { id: 'sheriff', name: 'Sheriff Able', blurb: 'Able in his Old West best', cost: 2500 },
 ];
 
 export const RunawayTheme = {
   id: 'runaway',
-  title: 'Runaway!',
+  title: "Able's Alley",
   subtitle: 'The Great Escape',
   currency: 'Gears',
   powerups: POWERUP_INFO,

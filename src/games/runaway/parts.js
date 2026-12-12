@@ -1,4 +1,4 @@
-// Shared building blocks for the Runaway! art.
+// Shared building blocks for the Able's Alley art.
 import * as THREE from 'three';
 import { toon, outline, shadows, canvasTexture, mesh, mulberry } from '../../engine/toon.js';
 export { THREE, toon, outline, shadows, canvasTexture, mesh, mulberry };

@@ -1,7 +1,7 @@
-# Runaway! – The Great Escape
+# Able's Alley – The Great Escape
 
 A bright, cartoon-style 3D endless runner for phones and desktops, built with [Three.js](https://threejs.org).
-Max, a young inventor, and his robot pal Bolt are running through an Old West mining town with
+Able, a red-headed young inventor, and his robot pal Bolt are running through an Old West mining town with
 Professor Pickle hot on their heels.
 
 **Play:** https://aarcher1962-lab.github.io/Runaway-game/
@@ -42,7 +42,7 @@ Finish all three and your score multiplier goes up by one (x1 → x2 → x3 …)
 Gears you collect are saved between runs. Spend them in the shop on:
 
 - **Power-up upgrades:** 5 levels each, making the power-up last longer.
-- **Runners:** Rosie the mechanic (1,200 gears) and Sheriff Max (2,500 gears).
+- **Runners:** Rosie the mechanic (1,200 gears) and Sheriff Able (2,500 gears).
 
 Progress is saved in your browser, so each device keeps its own progress.
 
