@@ -101,7 +101,7 @@ function renderMissions() {
 
 // ---------- shop ----------
 let shopTab = 'up';
-const CHAR_COLORS = { max: '#e8392b', rosie: '#2bb3c0', sheriff: '#b5763a' };
+const CHAR_COLORS = { max: '#e8392b', rosie: '#f5cf5a', sheriff: '#b5763a' };
 function renderShop() {
   const bank = progress.d.bank;
   let html;

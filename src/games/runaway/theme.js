@@ -7,11 +7,12 @@ import { ZONES, buildTunnel } from './zones.js';
 // =====================================================================
 // CHARACTERS
 // =====================================================================
-// One body plan, three outfits: Able, Rosie and Sheriff Able.
+// One body plan, three outfits: Able, Kami and Sheriff Able.
 const RED_HAIR = 0xe0561c;
 const OUTFITS = {
   max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'none', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
-  rosie: { torso: 0x2bb3c0, sleeve: 0xffc21a, front: 0x2bb3c0, pants: 0x2bb3c0, shoe: 0x7a4a24, hair: 0x4a2a14, hat: 'bandana', hatColor: 0xe8392b, pack: 'tools', ponytail: true, overalls: true },
+  // Kami the Mechanic: petite, long wavy blond hair, cut-off bib overalls, white sneakers
+  rosie: { torso: 0x4a86d8, sleeve: 0xff8fb8, front: 0x4a86d8, pants: 0x4a86d8, shoe: 0xffffff, hair: 0xf5cf5a, hat: 'long', hatColor: 0xffe08a, pack: 'tools', overalls: true, shorts: true, shortSleeves: true, lashes: true, scale: 0.9 },
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
 
@@ -26,7 +27,8 @@ function buildKid(id = 'max') {
   hips.add(box(0.3, 0.42, 0.05, o.front, 0, 0.36, -0.25));
   if (o.overalls) {
     hips.add(box(0.3, 0.2, 0.05, o.sleeve, 0, 0.66, -0.24));                // shirt showing above the bib
-    [-0.12, 0.12].forEach((x) => { hips.add(box(0.07, 0.5, 0.05, 0x1f8a96, x, 0.5, 0.27)); hips.add(ball(0.035, C.gold, x, 0.56, -0.28)); });
+    hips.add(box(0.14, 0.1, 0.02, 0x2f5fa8, 0, 0.42, -0.28));               // bib pocket
+    [-0.12, 0.12].forEach((x) => { hips.add(box(0.07, 0.5, 0.05, 0x2f5fa8, x, 0.5, 0.27)); hips.add(ball(0.035, C.gold, x, 0.56, -0.28)); });
   }
   if (o.star) {                                                              // sheriff's vest + star
     hips.add(box(0.12, 0.42, 0.05, o.sleeve, 0, 0.38, -0.265));
@@ -64,6 +66,16 @@ function buildKid(id = 'max') {
     mop.position.y = 0.23; mop.rotation.x = 0.6; head.add(mop);   // tipped back so the forehead shows
     [[0, 0.6, 0.02], [-0.14, 0.57, 0.08], [0.15, 0.57, 0.06], [-0.05, 0.55, 0.22], [0.1, 0.52, -0.16], [-0.2, 0.5, -0.1], [0.24, 0.48, 0.14]]
       .forEach(([x, y, z]) => { const t = ball(0.12, o.hair, x, y, z); t.scale.set(0.13, 0.1, 0.12); head.add(t); });
+  } else if (o.hat === 'long') {                          // long wavy hair, no hat
+    const top = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), toon(o.hair));
+    top.position.y = 0.23; top.rotation.x = 0.55; head.add(top);
+    // waves cascading down the back, in alternating shades
+    for (let row = 0; row < 7; row++) {
+      const y = 0.22 - row * 0.15, wob = row % 2 ? 0.05 : -0.05, r = 0.17 - row * 0.008;
+      [-0.17, 0, 0.17].forEach((x, i) => head.add(ball(r, (row + i) % 2 ? o.hair : o.hatColor, x + wob, y, 0.24 + row * 0.015)));
+    }
+    // locks falling past the ears to the shoulders
+    [-1, 1].forEach((sx) => { for (let i = 0; i < 5; i++) head.add(ball(0.1, i % 2 ? o.hair : o.hatColor, sx * (0.31 + (i % 2) * 0.03), 0.22 - i * 0.13, 0.08 + i * 0.02)); });
   } else if (o.hat === 'cowboy') {
     head.add(cylinder(0.62, 0.05, o.hatColor, 0, 0.42, 0));
     head.add(cylinder(0.3, 0.32, o.hatColor, 0, 0.6, 0));
@@ -92,6 +104,12 @@ function buildKid(id = 'max') {
       }
     });
   }
+  if (o.lashes) {     // eyelashes and rosy cheeks
+    [-1, 1].forEach((sx) => {
+      [-0.035, 0, 0.035].forEach((dx, i) => { const l = box(0.012, 0.05, 0.012, 0x22140c, sx * 0.12 + sx * dx * 1.2, 0.37, -0.3); l.rotation.z = -sx * (0.5 - i * 0.5) - sx * 0.2; head.add(l); });
+      const ch = ball(0.05, 0xff9a9a, sx * 0.2, 0.15, -0.27); ch.scale.set(0.055, 0.035, 0.03); head.add(ch);
+    });
+  }
   if (o.tufts) {      // red hair sticking out from under the hat: sideburns, fringe and back
     [[-0.29, 0.38, 0.1], [0.29, 0.38, 0.1], [-0.27, 0.3, 0.2], [0.27, 0.3, 0.2]].forEach(([x, y, z]) => head.add(ball(0.11, o.hair, x, y, z)));
     [[-0.13, 0.47, -0.25], [0.02, 0.49, -0.26], [0.16, 0.46, -0.24]].forEach(([x, y, z]) => { const t = ball(0.1, o.hair, x, y, z); t.scale.set(0.11, 0.07, 0.08); head.add(t); });
@@ -101,20 +119,28 @@ function buildKid(id = 'max') {
   // arms
   const arms = [-1, 1].map((s) => {
     const sh = pivot(s * 0.38, 0.56, 0); hips.add(sh);
-    sh.add(mesh(G.cap(0.1, 0.32), toon(o.sleeve), 0, -0.22, 0));
+    sh.add(mesh(G.cap(0.1, 0.32), toon(o.shortSleeves ? C.skin : o.sleeve), 0, -0.22, 0));
+    if (o.shortSleeves) sh.add(mesh(G.cap(0.115, 0.08), toon(o.sleeve), 0, -0.05, 0));
     sh.add(ball(0.1, C.skin, 0, -0.5, 0));
     return sh;
   });
   // legs
   const legs = [-1, 1].map((s) => {
     const hp = pivot(s * 0.15, 0, 0); hips.add(hp);
-    hp.add(mesh(G.cap(0.12, 0.42), toon(o.pants), 0, -0.36, 0));
+    if (o.shorts) {     // bare legs below frayed cut-off shorts
+      hp.add(mesh(G.cap(0.105, 0.42), toon(C.skin), 0, -0.36, 0));
+      hp.add(cylinder(0.14, 0.22, o.pants, 0, -0.1, 0));
+      hp.add(cylinder(0.145, 0.04, 0xa8c8f0, 0, -0.22, 0));
+      hp.add(box(0.2, 0.06, 0.2, 0xffffff, 0, -0.62, -0.02));                 // socks peeking out
+    } else hp.add(mesh(G.cap(0.12, 0.42), toon(o.pants), 0, -0.36, 0));
     hp.add(box(0.2, 0.14, 0.36, o.shoe, 0, -0.73, -0.06));
-    hp.add(box(0.21, 0.05, 0.37, C.sole, 0, -0.8, -0.06));
+    hp.add(box(0.21, 0.05, 0.37, o.shoe === 0xffffff ? 0xd8dde6 : C.sole, 0, -0.8, -0.06));
+    if (o.shoe === 0xffffff) hp.add(box(0.12, 0.02, 0.14, 0xff8fb8, 0, -0.655, -0.12));  // laces
     return hp;
   });
   outline(root, 0.045);
   shadows(root, true, false);
+  if (o.scale) root.scale.setScalar(o.scale);
 
   let phase = 0;
   function animate(state, dt, speed) {
@@ -373,7 +399,7 @@ function buildPowerup(type) {
 // =====================================================================
 export const CHARACTERS = [
   { id: 'max', name: 'Able', blurb: 'The mischievous inventor', cost: 0 },
-  { id: 'rosie', name: 'Rosie', blurb: 'Fearless mechanic', cost: 1200 },
+  { id: 'rosie', name: 'Kami', blurb: 'Kami the Mechanic', cost: 1200 },
   { id: 'sheriff', name: 'Sheriff Able', blurb: 'Able in his Old West best', cost: 2500 },
 ];
 

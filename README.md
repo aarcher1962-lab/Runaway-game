@@ -42,7 +42,7 @@ Finish all three and your score multiplier goes up by one (x1 → x2 → x3 …)
 Gears you collect are saved between runs. Spend them in the shop on:
 
 - **Power-up upgrades:** 5 levels each, making the power-up last longer.
-- **Runners:** Rosie the mechanic (1,200 gears) and Sheriff Able (2,500 gears).
+- **Runners:** Kami the Mechanic (1,200 gears) and Sheriff Able (2,500 gears).
 
 Progress is saved in your browser, so each device keeps its own progress.
 
