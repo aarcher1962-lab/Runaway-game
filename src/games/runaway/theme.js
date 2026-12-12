@@ -10,7 +10,7 @@ import { ZONES, buildTunnel } from './zones.js';
 // One body plan, three outfits: Able, Rosie and Sheriff Able.
 const RED_HAIR = 0xe0561c;
 const OUTFITS = {
-  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'cap', hatColor: C.cap, pack: 'gear', freckles: true, tufts: true },
+  max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'cap', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
   rosie: { torso: 0x2bb3c0, sleeve: 0xffc21a, front: 0x2bb3c0, pants: 0x2bb3c0, shoe: 0x7a4a24, hair: 0x4a2a14, hat: 'bandana', hatColor: 0xe8392b, pack: 'tools', ponytail: true, overalls: true },
   sheriff: { torso: 0x8a5a2e, sleeve: 0xf2f0e6, front: 0x8a5a2e, pants: 0x3a5fa8, shoe: 0x5a3418, hair: RED_HAIR, freckles: true, tufts: true, hat: 'cowboy', hatColor: 0xb5763a, pack: 'none', star: true, scarf: 0xe8392b },
 };
