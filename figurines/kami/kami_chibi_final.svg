@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <!-- 4 colors only: white #FFFFFF, yellow #F7CF1F, red #D7262E, black #1A1A1A -->
+  <defs>
+    <style>
+      .k{fill:#1A1A1A} .w{fill:#FFFFFF} .g{fill:#F7CF1F} .r{fill:#D7262E}
+      .o{stroke:#1A1A1A;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <!-- ponytail falling over her right shoulder (viewer's left), behind the body -->
+  <path class="g o" d="M178 250 C130 300 120 380 140 450 C150 490 175 505 190 480 C200 440 196 380 214 330 Z"/>
+  <path d="M150 330 C145 380 150 420 162 455" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- legs: white leggings -->
+  <rect class="w o" x="242" y="690" width="50" height="120" rx="18"/>
+  <rect class="w o" x="308" y="690" width="50" height="120" rx="18"/>
+
+  <!-- black high-top sneakers with white toe caps, soles and laces -->
+  <g>
+    <path class="k o" d="M232 790 L296 790 L298 840 L300 852 C300 862 292 866 280 866 L214 866 C204 866 200 858 204 850 C210 836 228 832 232 826 Z"/>
+    <path class="w" d="M204 852 C206 846 214 842 222 842 L248 842 C246 852 244 858 240 862 L214 862 C206 862 203 857 204 852 Z"/>
+    <rect class="w" x="206" y="856" width="94" height="8" rx="4"/>
+    <path d="M244 800 L290 812 M244 812 L290 800 M244 822 L288 832 M244 832 L288 822" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path class="k o" d="M304 790 L368 790 L368 826 C372 832 390 836 396 850 C400 858 396 866 386 866 L320 866 C308 866 300 862 300 852 L302 840 Z"/>
+    <path class="w" d="M396 852 C394 846 386 842 378 842 L352 842 C354 852 356 858 360 862 L386 862 C394 862 397 857 396 852 Z"/>
+    <rect class="w" x="300" y="856" width="94" height="8" rx="4"/>
+    <path d="M310 800 L356 812 M310 812 L356 800 M312 822 L356 832 M312 832 L356 822" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- red tutu: ruffled bell with a scalloped hem, two layers -->
+  <path class="r o" d="M222 560 C190 610 150 660 140 712 C160 726 175 708 192 724 C208 738 226 716 244 730 C262 744 280 722 300 734 C320 722 338 744 356 730 C374 716 392 738 408 724 C425 708 440 726 460 712 C450 660 410 610 378 560 Z"/>
+  <path d="M232 590 C214 640 196 680 190 716 M268 594 C258 650 252 690 250 728 M300 596 L300 732 M332 594 C342 650 348 690 350 728 M368 590 C386 640 404 680 410 716"
+        fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+  <path class="r o" d="M224 558 C210 585 196 606 186 628 C204 636 214 624 228 634 C244 644 258 628 274 638 C288 646 298 632 300 640 C302 632 312 646 326 638 C342 628 356 644 372 634 C386 624 396 636 414 628 C404 606 390 585 376 558 Z"/>
+
+  <!-- gold T-shirt with short sleeves and a red star where the logo was -->
+  <path class="g o" d="M228 400 L186 420 L170 470 L204 486 L222 456 L222 572 L378 572 L378 456 L396 486 L430 470 L414 420 L372 400 C352 414 248 414 228 400 Z"/>
+  <path class="r o" d="M300 440 L311 466 L339 468 L317 485 L325 512 L300 497 L275 512 L283 485 L261 468 L289 466 Z" stroke-width="5"/>
+
+  <!-- arms akimbo: elbows out, hands on hips -->
+  <path d="M190 470 L136 524 L224 568" fill="none" stroke="#1A1A1A" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190 470 L136 524 L224 568" fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M410 470 L464 524 L376 568" fill="none" stroke="#1A1A1A" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M410 470 L464 524 L376 568" fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- hands with a hint of red nail polish -->
+  <ellipse class="w o" cx="236" cy="566" rx="22" ry="17" stroke-width="6"/>
+  <ellipse class="w o" cx="364" cy="566" rx="22" ry="17" stroke-width="6"/>
+  <circle class="r" cx="252" cy="572" r="3.5"/><circle class="r" cx="252" cy="561" r="3.5"/>
+  <circle class="r" cx="348" cy="572" r="3.5"/><circle class="r" cx="348" cy="561" r="3.5"/>
+
+  <!-- neck -->
+  <rect class="w o" x="280" y="372" width="40" height="40" rx="10"/>
+
+  <!-- big chibi head, tilted a little like in the photo -->
+  <g transform="rotate(-6 300 250)">
+    <ellipse class="w o" cx="166" cy="268" rx="20" ry="26"/>
+    <ellipse class="w o" cx="434" cy="268" rx="20" ry="26"/>
+    <circle class="r" cx="170" cy="288" r="5"/><circle class="r" cx="430" cy="288" r="5"/>   <!-- earrings -->
+    <ellipse class="w o" cx="300" cy="255" rx="140" ry="135"/>
+
+    <!-- hair: pulled back and swept to the side, with a part -->
+    <path class="g o" d="M160 260 C150 160 220 110 300 108 C392 106 450 160 442 262 C430 220 410 196 384 182 C350 196 300 190 262 176 C232 186 196 214 182 256 Z"/>
+    <path d="M262 176 C300 150 360 146 400 170 M240 150 C280 128 340 124 392 140" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- bow: white with red squiggles, on top of the ponytail -->
+    <g transform="translate(176 150) rotate(-25)">
+      <path class="w o" d="M0 0 L-46 -26 L-46 26 Z M0 0 L46 -26 L46 26 Z" stroke-width="6"/>
+      <path d="M-36 -10 q6 -6 12 0 t12 0 M-36 10 q6 -6 12 0 t12 0 M14 -10 q6 -6 12 0 t12 0 M14 10 q6 -6 12 0 t12 0" fill="none" stroke="#D7262E" stroke-width="4"/>
+      <circle class="r o" r="11" stroke-width="5"/>
+    </g>
+
+    <!-- eyebrows -->
+    <path d="M228 222 C244 212 262 212 274 220 M326 220 C338 212 356 212 372 222" fill="none" stroke="#1A1A1A" stroke-width="6" stroke-linecap="round"/>
+    <!-- big sparkly eyes -->
+    <ellipse class="k" cx="252" cy="262" rx="24" ry="32"/>
+    <ellipse class="k" cx="348" cy="262" rx="24" ry="32"/>
+    <circle class="w" cx="260" cy="250" r="9"/><circle class="w" cx="246" cy="276" r="4.5"/>
+    <circle class="w" cx="356" cy="250" r="9"/><circle class="w" cx="342" cy="276" r="4.5"/>
+    <!-- rosy cheeks -->
+    <ellipse class="r" cx="218" cy="302" rx="13" ry="7"/>
+    <ellipse class="r" cx="382" cy="302" rx="13" ry="7"/>
+    <!-- big happy grin -->
+    <path class="k" d="M262 306 C276 342 324 342 338 306 C318 314 282 314 262 306 Z"/>
+    <path class="w" d="M270 309 C290 316 310 316 330 309 L328 318 C310 323 290 323 272 318 Z"/>
+    <path class="r" d="M284 330 C294 336 306 336 316 330 C308 324 292 324 284 330 Z"/>
+  </g>
+</svg>
