@@ -42,6 +42,8 @@ main { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(
 .play:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 .soon { background: rgba(0, 0, 0, .25); color: #fff; font-size: 20px; }
 .locked { filter: saturate(.75); }
+.has-poster .info { grid-column: 1 / -1; }
+.game .poster { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 1260 / 2193; object-fit: cover; border-radius: 16px; border: 3px solid var(--ink); }
 footer { text-align: center; color: #b8a8d8; font-size: 13px; padding: 0 16px 28px; }
 </style>
 <main>
@@ -55,8 +57,8 @@ footer { text-align: center; color: #b8a8d8; font-size: 13px; padding: 0 16px 28
     <div class="info"><small>Greysen's game</small><h2>Greysen&#x27;s Gauntlet</h2><p>A dinosaur-park dash with a T-rex on your heels.</p></div>
     <a class="play" href="greysen/">Play</a>
   </article>
-  <article class="game" style="--c:#e85aa8">
-    <img src="kami/icon-192.png" alt="">
+  <article class="game has-poster" style="--c:#e85aa8">
+    <img class="poster" src="kami/poster.jpg?v=26" alt="Kami&#x27;s Curtain Call poster">
     <div class="info"><small>Kami's game</small><h2>Kami&#x27;s Curtain Call</h2><p>A storybook stage adventure, from enchanted forest to Broadway lights.</p></div>
     <a class="play" href="kami/">Play</a>
   </article>

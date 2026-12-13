@@ -137,3 +137,8 @@ h2 { margin: 0 0 10px; font-size: 52px; color: var(--yellow); -webkit-text-strok
 .ccard h2 { margin: 4px 0 8px; font-size: 42px; }
 .ccard p { margin: 0 0 12px; font-weight: 800; font-size: 16px; line-height: 1.4; }
 .ccard .cbig { font: 400 34px 'Lilita One', sans-serif; color: var(--yellow); paint-order: stroke fill; -webkit-text-stroke: 7px var(--ink); }
+
+/* ---------- playbill title card ---------- */
+.splash { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: #1c060e; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); cursor: pointer; }
+.splash img { max-width: 100%; max-height: calc(100dvh - 70px); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.splash p { margin: 8px 0 0; font: 400 24px 'Lilita One', sans-serif; color: #ffd23a; paint-order: stroke fill; -webkit-text-stroke: 5px #1a1020; animation: bob 1s ease-in-out infinite alternate; }

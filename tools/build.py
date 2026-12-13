@@ -69,6 +69,8 @@ for g in cfg['games']:
             .replace('{{CURRENCY}}', esc(g['currency']))
             .replace('{{THEME_COLOR}}', g['color'])
             .replace('{{CURRENCY_ICON}}', ICONS[g.get('icon', 'gear')])
+            .replace('{{SPLASH}}', (f'<!-- Playbill title card -->\n<div id="splash" class="splash"><img src="poster.jpg?v={V}" alt="{esc(g["title"])} poster"><p>Tap to start</p></div>\n'
+                                    if (d / 'poster.jpg').exists() else ''))
             .replace('{{V}}', str(V)))
     (d / 'index.html').write_text(page)
     (d / 'game.js').write_text(
@@ -91,10 +93,12 @@ for g in cfg['games']:
 cards = []
 for g in cfg['games']:
     live = g['status'] == 'live'
-    art = (f'<img src="{g["id"]}/icon-192.png" alt="">' if live
+    has_poster = live and (ROOT / g['id'] / 'poster.jpg').exists()
+    art = (f'<img class="poster" src="{g["id"]}/poster.jpg?v={V}" alt="{html.escape(g["title"])} poster">' if has_poster
+           else f'<img src="{g["id"]}/icon-192.png" alt="">' if live
            else f'<div class="soonart">{html.escape(g["kid"][0])}</div>')
     cta = (f'<a class="play" href="{g["id"]}/">Play</a>' if live else '<span class="soon">Coming soon</span>')
-    cards.append(f'''  <article class="game{'' if live else ' locked'}" style="--c:{g['card']}">
+    cards.append(f'''  <article class="game{'' if live else ' locked'}{' has-poster' if has_poster else ''}" style="--c:{g['card']}">
     {art}
     <div class="info"><small>{html.escape(g['kid'])}'s game</small><h2>{html.escape(g['title'])}</h2><p>{html.escape(g['blurb'])}</p></div>
     {cta}

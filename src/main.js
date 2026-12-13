@@ -207,6 +207,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 setupSaving({ title: cfg.title || theme.title });
+const splash = document.getElementById('splash');
+if (splash) splash.addEventListener('click', () => { audio.unlock(); splash.remove(); });
 // shrink a long title so it fits on narrow phones
 const fitTitle = () => { const h = document.querySelector('h1'); if (!h) return; h.style.fontSize = ''; let fs = parseFloat(getComputedStyle(h).fontSize); while (h.getBoundingClientRect().width > window.innerWidth * 0.76 && fs > 26) { fs -= 2; h.style.fontSize = fs + 'px'; } };
 fitTitle(); window.addEventListener('resize', fitTitle);
