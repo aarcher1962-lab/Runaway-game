@@ -6,6 +6,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import qrcode
 
 art_path, out_path, title, subtitle, star, url = sys.argv[1:7]
+FRAME_RGB = tuple(int(sys.argv[7][i:i + 2], 16) for i in (1, 3, 5)) if len(sys.argv) > 7 else (122, 18, 32)
+RIBBON_RGB = tuple(int(sys.argv[8][i:i + 2], 16) for i in (1, 3, 5)) if len(sys.argv) > 8 else (190, 24, 40)
 F = '/home/claude/fonts/'
 lilita = lambda s: ImageFont.truetype(F + 'LilitaOne-Regular.ttf', s)
 script = lambda s: ImageFont.truetype(F + 'GreatVibes-Regular.ttf', s)
@@ -20,7 +22,7 @@ W = 1200; FRAME = 30
 art = Image.open(art_path).convert('RGB')
 art = art.resize((W, round(art.height * W / art.width)), Image.LANCZOS)
 H = art.height
-poster = Image.new('RGB', (W + 2 * FRAME, H + 2 * FRAME), (122, 18, 32))
+poster = Image.new('RGB', (W + 2 * FRAME, H + 2 * FRAME), FRAME_RGB)
 d = ImageDraw.Draw(poster)
 # gold frame with a thin inner line
 d.rectangle([6, 6, poster.width - 7, poster.height - 7], outline=(214, 170, 72), width=8)
@@ -59,7 +61,7 @@ text_c(y + 8, subtitle, script(72), (255, 246, 225), stroke=2, stroke_fill=(60, 
 # "Starring" ribbon near the bottom
 by = poster.height - 330
 rib = [(150, by), (W + 2 * FRAME - 150, by), (W + 2 * FRAME - 110, by + 55), (W + 2 * FRAME - 150, by + 110), (150, by + 110), (110, by + 55)]
-d.polygon(rib, fill=(190, 24, 40), outline=(240, 205, 110))
+d.polygon(rib, fill=RIBBON_RGB, outline=(240, 205, 110))
 d.line(rib + [rib[0]], fill=(240, 205, 110), width=5)
 star_line = f'STARRING  {star}'
 text_c(by + 14, star_line, lilita(78), (255, 226, 120), stroke=5, shadow=False)
