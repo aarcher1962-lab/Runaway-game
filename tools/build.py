@@ -94,7 +94,10 @@ cards = []
 for g in cfg['games']:
     live = g['status'] == 'live'
     has_poster = live and (ROOT / g['id'] / 'poster.jpg').exists()
-    art = (f'<img class="poster" src="{g["id"]}/poster.jpg?v={V}" alt="{html.escape(g["title"])} poster">' if has_poster
+    if has_poster:   # real pixel size, so each poster shows whole at its own shape
+        from PIL import Image as _I
+        pw, ph = _I.open(ROOT / g['id'] / 'poster.jpg').size
+    art = (f'<img class="poster" src="{g["id"]}/poster.jpg?v={V}" width="{pw}" height="{ph}" alt="{html.escape(g["title"])} poster">' if has_poster
            else f'<img src="{g["id"]}/icon-192.png" alt="">' if live
            else f'<div class="soonart">{html.escape(g["kid"][0])}</div>')
     cta = (f'<a class="play" href="{g["id"]}/">Play</a>' if live else '<span class="soon">Coming soon</span>')
