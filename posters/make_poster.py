@@ -66,6 +66,10 @@ d.line(rib + [rib[0]], fill=(240, 205, 110), width=5)
 star_line = f'STARRING  {star}'
 text_c(by + 14, star_line, lilita(78), (255, 226, 120), stroke=5, shadow=False)
 
+NO_QR = len(sys.argv) > 9 and sys.argv[9] == 'noqr'   # public copies: no QR code or scan text
+if NO_QR:
+    d.text(((poster.width - d.textlength('NOW PLAYING', font=lilita(64))) / 2, poster.height - FRAME - 150), 'NOW PLAYING', font=lilita(64), fill=(255, 210, 60), stroke_width=5, stroke_fill=(40, 12, 8))
+    poster.save(out_path, quality=95); print(out_path, poster.size, 'no QR'); sys.exit()
 # footer + QR code that opens the game
 qr = qrcode.QRCode(border=2, box_size=7, error_correction=qrcode.constants.ERROR_CORRECT_M)
 qr.add_data(url); qr.make(fit=True)
