@@ -4,20 +4,22 @@ import { THREE, toon, outline, shadows, mesh, mulberry, C, G, box, ball, cylinde
 import { buildKid, buildRamp, buildTrain, buildPowerup, powerupIcon, POWERUP_INFO } from '../runaway/theme.js';
 import { buildTunnel, skyTex, trackTex, groundTex, speckle, clouds, pick, glow, basic, rockGeo } from '../runaway/zones.js';
 
-const HAIR = 0xf5cf5a, HAIR2 = 0xffe08a;
+const HAIR = 0xf7cf1f, HAIR2 = 0xffe08a;   // yellow, like her drawing
 
 // ---------------- runners ----------------
 const base = { hair: HAIR, hatColor: HAIR2, hat: 'long', lashes: true, scale: 0.95, eyes: 0x3d8ef0, skin: C.skin };
 const OUTFITS = {
-  kami: { ...base, torso: 0x9a6ad9, sleeve: 0x9a6ad9, front: 0xffffff, pants: C.skin, shoe: 0xffffff, skirt: 0x2bb3c0, trim: 0xffffff,
-    shortSleeves: true, bow: 0x9a6ad9, pack: 'none' },
+  // matches her drawing: yellow ponytail with a white bow, yellow tee with a red star, red tutu,
+  // white leggings and black high-top sneakers
+  kami: { ...base, hat: 'sidetail', torso: 0xf7cf1f, sleeve: 0xf7cf1f, front: 0xf7cf1f, chestStar: 0xd7262e, pants: 0xffffff, shoe: 0x1a1a1a,
+    sole: 0xffffff, hightops: true, skirt: 0xd7262e, trim: 0xe8303a, shortSleeves: true, pack: 'none' },
   gown: { ...base, torso: 0x8ad0ff, sleeve: 0x8ad0ff, front: 0xc8ecff, pants: C.skin, shoe: 0xc8ecff, skirt: 0x8ad0ff, gown: true, trim: 0xffffff,
     shortSleeves: true, tiara: true, pack: 'none' },
   showstopper: { ...base, torso: 0xe8392b, sleeve: 0xe8392b, front: 0xffd23a, pants: 0x1a1a24, shoe: 0x1a1a24, hat: 'long', bow: 0xffd23a,
     star: true, pack: 'none' },
 };
 const CHARACTERS = [
-  { id: 'kami', name: 'Kami', blurb: 'Ready for her big entrance', cost: 0, color: '#9a6ad9' },
+  { id: 'kami', name: 'Kami', blurb: 'Ready for her big entrance', cost: 0, color: '#f7cf1f' },
   { id: 'gown', name: 'Princess Kami', blurb: 'Sparkling gown and tiara', cost: 1000, color: '#8ad0ff' },
   { id: 'showstopper', name: 'Showstopper Kami', blurb: 'Red-and-gold stage costume', cost: 2000, color: '#e8392b' },
 ];

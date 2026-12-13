@@ -47,6 +47,11 @@ export function buildKid(id = 'max') {
   if (o.tail) {         // dino-suit tail
     for (let i = 0; i < 5; i++) hips.add(ball(0.16 - i * 0.025, o.tail, 0, 0.05 - i * 0.07, 0.3 + i * 0.13));
   }
+  if (o.chestStar) {    // a star on the front of the shirt
+    const sh = new THREE.Shape();
+    for (let i = 0; i <= 10; i++) { const a = Math.PI / 2 + (i / 10) * Math.PI * 2, r = i % 2 ? 0.055 : 0.13; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const st = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }), toon(o.chestStar)); st.rotation.y = Math.PI; st.position.set(0, 0.42, -0.27); hips.add(st);
+  }
   if (o.scarf) hips.add(mesh(new THREE.TorusGeometry(0.17, 0.06, 6, 14), toon(o.scarf), 0, 0.66, 0)).children.at(-1).rotation.x = Math.PI / 2;
   // what we see from behind: a backpack
   if (o.pack === 'gear') {
@@ -117,6 +122,20 @@ export function buildKid(id = 'max') {
     hood.position.y = 0.2; hood.rotation.x = 0.75; head.add(hood);
     for (let i = 0; i < 5; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 6), toon(0xffc21a)); const a = 0.2 + i * 0.4; sp.position.set(0, 0.2 + Math.cos(a) * 0.4, Math.sin(a) * 0.4); sp.rotation.x = a; head.add(sp); }
     [-0.13, 0.13].forEach((x) => { head.add(ball(0.07, 0xffffff, x, 0.55, -0.12)); head.add(ball(0.035, 0x22140c, x, 0.56, -0.18)); });
+  } else if (o.hat === 'sidetail') {                      // hair pulled back into a ponytail on her right, with a bow
+    const top = new THREE.Mesh(new THREE.SphereGeometry(0.365, 20, 10, 0, Math.PI * 2, 0, Math.PI / 1.9), toon(o.hair));
+    top.position.y = 0.23; top.rotation.x = 0.55; head.add(top);
+    hairSwing = pivot(0.2, 0.34, 0.26); head.add(hairSwing);
+    for (let i = 0; i < 7; i++) {
+      const r = 0.13 - i * 0.008;
+      hairSwing.add(ball(r, o.hair, 0.05 + Math.sin(i * 0.5) * 0.04, -i * 0.13, 0.04 - i * 0.01));
+    }
+    hairSwing.add(ball(0.06, o.hair, 0.05, -0.95, 0.0));   // curled tip
+    // white bow with red squiggles where the ponytail is tied
+    const bow = pivot(0.2, 0.4, 0.28); head.add(bow);
+    [-1, 1].forEach((sx) => { const l = ball(0.1, 0xffffff, sx * 0.1, 0, 0); l.scale.set(0.11, 0.08, 0.05); l.rotation.z = sx * 0.4; bow.add(l);
+      bow.add(box(0.1, 0.015, 0.055, o.bowAccent || 0xd7262e, sx * 0.1, 0.02, 0)); });
+    bow.add(ball(0.04, o.bowAccent || 0xd7262e, 0, 0, 0.03));
   } else if (o.hat === 'bucket') {                        // outdoorsman's bucket hat
     head.add(cylinder(0.36, 0.3, o.hatColor, 0, 0.44, 0));
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 0.14, 20, 1, true), toon(o.hatColor)); brim.material.side = THREE.DoubleSide; brim.position.y = 0.3; head.add(brim);
@@ -193,7 +212,12 @@ export function buildKid(id = 'max') {
       hp.add(box(0.2, 0.06, 0.2, 0xffffff, 0, -0.62, -0.02));                 // socks peeking out
     } else hp.add(mesh(G.cap(0.12, 0.42), toon(o.pants), 0, -0.36, 0));
     hp.add(box(0.2, 0.14, 0.36, o.shoe, 0, -0.73, -0.06));
-    hp.add(box(0.21, 0.05, 0.37, o.shoe === 0xffffff ? 0xd8dde6 : C.sole, 0, -0.8, -0.06));
+    hp.add(box(0.21, 0.05, 0.37, o.sole || (o.shoe === 0xffffff ? 0xd8dde6 : C.sole), 0, -0.8, -0.06));
+    if (o.hightops) {   // high-top sneakers: white toe cap and laces, tall ankle
+      hp.add(box(0.205, 0.1, 0.08, 0xffffff, 0, -0.76, -0.22));
+      hp.add(cylinder(0.11, 0.16, o.shoe, 0, -0.62, 0));
+      [-0.6, -0.66].forEach((y) => hp.add(box(0.14, 0.018, 0.02, 0xffffff, 0, y, -0.11)));
+    }
     if (o.shoe === 0xffffff) hp.add(box(0.12, 0.02, 0.14, 0xff8fb8, 0, -0.655, -0.12));  // laces
     return hp;
   });
