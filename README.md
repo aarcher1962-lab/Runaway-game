@@ -4,7 +4,7 @@ A bright, cartoon-style 3D endless runner for phones and desktops, built with [T
 Able, a red-headed young inventor, and his robot pal Bolt are running through an Old West mining town with
 Professor Pickle hot on their heels.
 
-**Grandpa's Arcade:** https://aarcher1962-lab.github.io/Runaway-game/
+**The Misfit Elf's Arcade:** https://aarcher1962-lab.github.io/Runaway-game/
 
 | Game | For | Link |
 |---|---|---|
@@ -60,7 +60,7 @@ Progress is saved in your browser, so each device keeps its own progress.
 ## Project layout
 
 ```
-index.html                 Grandpa's Arcade home page (generated)
+index.html                 The Misfit Elf's Arcade home page (generated)
 able/                      Able's Alley: page, app manifest, offline worker, icons (generated)
 src/main.js                game screens: HUD, menus, missions, shop
 src/save.js                Add to Home Screen / Bookmark buttons

@@ -51,7 +51,7 @@ def text_c(y, s, font, fill, stroke=0, stroke_fill=(40, 12, 8), shadow=True, spa
     d.text((x, y), s, font=font, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
 
 # header
-text_c(62, "GRANDPA'S ARCADE PRESENTS", nunito_bold(34), (255, 236, 190), spacing=5)
+text_c(62, "THE MISFIT ELF PRESENTS", nunito_bold(34), (255, 236, 190), spacing=5)
 y = 112
 for line in title.split('|'):
     text_c(y, line, lilita(150), (255, 210, 60), stroke=9)

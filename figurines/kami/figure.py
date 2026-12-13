@@ -200,7 +200,7 @@ for i, m in enumerate((WHITE, YELLOW, RED, BLACK)):
 model = f'''<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
 <metadata name="Title">Kami figurine</metadata>
-<metadata name="Designer">Made for Grandpa's Arcade</metadata>
+<metadata name="Designer">Made by the Misfit Elf</metadata>
 <resources>
 <basematerials id="1">{mats}</basematerials>
 {''.join(objs)}
