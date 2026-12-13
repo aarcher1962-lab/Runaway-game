@@ -418,11 +418,13 @@ export function buildTrain(length, color, isEngine, labels = {}) {
   if (isEngine) {
     // steam locomotive front: boiler, smokestack, cow-catcher, headlight
     const boiler = cylinder(0.95, 3.2, 0x2b2b33, 0, 1.65, 1.6); boiler.rotation.x = Math.PI / 2; g.add(boiler);
-    const ring = cylinder(0.98, 0.2, C.gold, 0, 1.65, 3.2); ring.rotation.x = Math.PI / 2; g.add(ring);
+    // red boiler front with a dark center, so it never looks like a gold gear or coin
+    const ring = cylinder(0.98, 0.2, 0xd7262e, 0, 1.65, 3.2); ring.rotation.x = Math.PI / 2; g.add(ring);
+    const hub = cylinder(0.5, 0.24, 0x2b2b33, 0, 1.65, 3.22); hub.rotation.x = Math.PI / 2; g.add(hub);
     g.add(cylinder(0.3, 1.1, 0x2b2b33, 0, 2.9, 2.2));
     g.add(cylinder(0.45, 0.25, 0x2b2b33, 0, 3.5, 2.2));
     const lamp = new THREE.Mesh(G.sphere, new THREE.MeshBasicMaterial({ color: 0xfff2a0 })); lamp.scale.setScalar(0.3); lamp.position.set(0, 2.55, 3.25); g.add(lamp);
-    const catcher = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.0, 4, 1), toon(0xe8392b));
+    const catcher = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.0, 4, 1), toon(0xd7262e));
     catcher.rotation.set(-Math.PI / 2, Math.PI / 4, 0); catcher.scale.set(1, 1, 0.5); catcher.position.set(0, 0.5, 3.4); g.add(catcher);
     g.userData.frontExtra = 3.9; // engine sticks out in front of the car body
   }
