@@ -2,11 +2,11 @@
   "arcadeTitle": "The Misfit Elf's Arcade",
   "games": [
     {
-      "id": "able",
+      "id": "abel",
       "status": "live",
-      "kid": "Able",
-      "title": "Able's Alley",
-      "short": "Able's Alley",
+      "kid": "Abel",
+      "title": "Abel's Alley",
+      "short": "Abel's Alley",
       "subtitle": "The Great Escape",
       "chase": "Professor Pickle is on your tail!",
       "currency": "Gears",
@@ -17,7 +17,7 @@
       "bg": "#7cc8ff",
       "card": "#e8392b",
       "blurb": "Dodge trains and outrun Professor Pickle through five wild zones.",
-      "desc": "Able's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Able through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners.",
+      "desc": "Abel's Alley is a bright 3D cartoon endless-runner game in the style of Subway Surfers. Swipe to switch between three train-track lanes, jump barriers, slide under beams, run on train roofs, collect golden gears and grab power-ups while an eccentric professor chases a red-haired boy named Abel through five zones: an Old West town, crystal mines, a steam factory, a dinosaur park and a neon future park. Missions raise your score multiplier and a gear shop sells upgrades and new runners.",
       "icon": "gear"
     },
     {

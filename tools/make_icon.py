@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Renders a game's app icons from its 3D runner (needs Playwright + a local server).
-   python3 tools/make_icon.py able http://localhost:8123 '#7cc8ff'"""
+   python3 tools/make_icon.py abel http://localhost:8123 '#7cc8ff'"""
 import asyncio, sys, pathlib
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw

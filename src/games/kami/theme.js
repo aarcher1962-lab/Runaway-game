@@ -1,5 +1,5 @@
 // KAMI'S CURTAIN CALL – a storybook stage adventure. Each zone is a different stage set,
-// from an enchanted forest to Broadway. Built on the same engine as Able's Alley.
+// from an enchanted forest to Broadway. Built on the same engine as Abel's Alley.
 import { THREE, toon, outline, shadows, mesh, mulberry, C, G, box, ball, cylinder, pivot, signPlane, signTex } from '../runaway/parts.js';
 import { buildKid, buildRamp, buildTrain, buildPowerup, powerupIcon, POWERUP_INFO } from '../runaway/theme.js';
 import { buildTunnel, skyTex, trackTex, groundTex, speckle, clouds, pick, glow, basic, rockGeo } from '../runaway/zones.js';

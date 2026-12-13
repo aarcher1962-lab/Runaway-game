@@ -1,5 +1,5 @@
 // GREYSEN'S GAUNTLET – a dinosaur-park dash, with a (friendly-looking) T-rex on your heels.
-// Built on the same engine as Able's Alley. Tuned gentler for a 5-year-old.
+// Built on the same engine as Abel's Alley. Tuned gentler for a 5-year-old.
 import { THREE, toon, outline, shadows, mesh, mulberry, C, G, box, ball, cylinder, pivot, signPlane, signTex } from '../runaway/parts.js';
 import { buildKid, buildRamp, buildTrain, buildPowerup, powerupIcon, POWERUP_INFO } from '../runaway/theme.js';
 import {

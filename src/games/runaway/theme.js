@@ -1,4 +1,4 @@
-// ABLE'S ALLEY – The Great Escape
+// ABEL'S ALLEY – The Great Escape
 // Theme pack: characters, obstacles, collectibles and power-ups. The five zones live in zones.js.
 // Everything visual is built from simple shapes so it stays light on phones.
 import { THREE, toon, outline, shadows, canvasTexture, mesh, FONT, C, G, box, ball, cylinder, pivot, gearGeo, gearMat, signTex, signPlane } from './parts.js';
@@ -7,7 +7,7 @@ import { ZONES, buildTunnel } from './zones.js';
 // =====================================================================
 // CHARACTERS
 // =====================================================================
-// One body plan, three outfits: Able, Kami and Sheriff Able.
+// One body plan, three outfits: Abel, Kami and Sheriff Abel.
 const RED_HAIR = 0xe0561c;
 const OUTFITS = {
   max: { torso: C.jacket, sleeve: C.jacket, front: C.shirt, pants: C.jeans, shoe: C.shoe, hair: RED_HAIR, hat: 'none', hatColor: C.jeans, pack: 'gear', freckles: true, tufts: true },
@@ -501,14 +501,14 @@ export function buildPowerup(type) {
 
 // =====================================================================
 export const CHARACTERS = [
-  { id: 'max', name: 'Able', blurb: 'The mischievous inventor', cost: 0, color: '#e8392b' },
+  { id: 'max', name: 'Abel', blurb: 'The mischievous inventor', cost: 0, color: '#e8392b' },
   { id: 'rosie', name: 'Kami', blurb: 'Kami the Mechanic', cost: 1200, color: '#f5cf5a' },
-  { id: 'sheriff', name: 'Sheriff Able', blurb: 'Able in his Old West best', cost: 2500, color: '#b5763a' },
+  { id: 'sheriff', name: 'Sheriff Abel', blurb: 'Abel in his Old West best', cost: 2500, color: '#b5763a' },
 ];
 
 export const RunawayTheme = {
   id: 'runaway',
-  title: "Able's Alley",
+  title: "Abel's Alley",
   subtitle: 'The Great Escape',
   currency: 'Gears',
   powerups: POWERUP_INFO,
