@@ -83,7 +83,7 @@ def card(g):
     note_bottom = y + 4 + 90
 
     # --- bottom row: NFC circle (26 mm) and QR code
-    LINK_Y = PX_H - FR - 30 - 46
+    LINK_Y = PX_H - FR - 26 - 62
     row_h = mm(26)
     ry = LINK_Y - 22 - row_h
     assert ry > note_bottom, (g['kid'], ry, note_bottom)
@@ -115,7 +115,7 @@ def card(g):
 
     # --- link text
     link = g['url'].replace('https://', '')
-    lf = nunito(38, 800)
+    lf = nunito(54, 800)
     while d.textlength(link, font=lf) > iw - 70: lf = nunito(lf.size - 2, 800)
     center(LINK_Y, link, lf, mix(frame, INK, 0.3))
 
